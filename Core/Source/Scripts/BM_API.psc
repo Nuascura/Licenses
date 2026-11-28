@@ -500,6 +500,14 @@ WorldSpace Function FindWorldFromDoor(ObjectReference[] DoorArray, FormList Worl
     return CachedSpace
 EndFunction
 
+Function RevertListsArray(FormList akLists) Global
+    int i = akLists.GetSize()
+    while i
+        i -= 1
+        (akLists.GetAt(i) as FormList).Revert()
+    endWhile
+EndFunction
+
 Form[] Function GetFormAsArray(Form akForm) Global
     Form[] arr = new Form[1]
     arr[0] = akForm

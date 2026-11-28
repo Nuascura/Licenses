@@ -81,11 +81,12 @@ Function Startup(Bool abAutoLoad)
 
     ; Initialize Variables
     FillLocalPlayer(licenses.PlayerRef.GetActorRef())
-    FillEnforcementLists()
     ReloadMCMVariables()
     if abAutoLoad && bmlmcm.importConfig(true)
         LogNotification("Auto loaded configuration.", true)
     else
+        bmlmcm.ImportItemTypeBikini()
+        bmlmcm.ImportEnforcementLocLists()
         RefreshFeatures()
     endIf
     RefreshStatus()
@@ -101,15 +102,6 @@ Function FillLocalPlayer(Actor Player)
     PlayerActorRef = Player
     PlayerActorFormID = Player.GetFormID()
     licenses.PlayerActorRef = Player
-EndFunction
-
-Function FillEnforcementLists()
-    int i = licenses.LicenseEnforcementLocs.Length
-    Form[] Holds = BM_Holds.toArray()
-    while i
-        i -= 1
-        licenses.LicenseEnforcementLocs[i].AddForms(Holds)
-    endWhile
 EndFunction
 ; ------------------------------
 
@@ -176,14 +168,6 @@ Function StopQuest(string asQuestName)
     Quest kQuest = Quest.GetQuest(asQuestName)
     kQuest.reset()
     kQuest.stop()
-EndFunction
-
-Function RevertListsArray(FormList akLists)
-    int i = akLists.GetSize()
-    while i
-        i -= 1
-        (akLists.GetAt(i) as FormList).Revert()
-    endWhile
 EndFunction
 ; ------------------------------
 
@@ -1435,7 +1419,9 @@ Function refreshArrays()
     licenses.PopulateKeywordExclusionArray()
     licenses.PopulateCursedTattoosArray()
 
-    licenses.FillItemTypeArray()
+    licenses.FillItemTypeArmor()
+    licenses.FillItemTypeClothing()
+    licenses.FillItemTypeBikini()
     
     licenses.ValidateArmorSlotArray()
 EndFunction
@@ -1683,6 +1669,7 @@ GlobalVariable[] Property LicenseCostsLT Auto
 GlobalVariable[] Property LicenseDurations Auto
 Message[] Property LicenseMessages_Expired Auto
 Message[] Property LicenseMessages_Countdown Auto
+String[] Property LicenseSID Auto
 
 ; Caches
 GlobalVariable Property Licenses_State auto

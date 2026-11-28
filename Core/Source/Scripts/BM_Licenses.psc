@@ -356,37 +356,33 @@ EndFunction
 ; ------------------------------
 
 ; ---------- Array Setup ----------
-Function FillItemTypeArray()
-    FillItemTypeArrayArmor()
-    FillItemTypeArrayClothing()
-    FillItemTypeArrayBikini()
-EndFunction
-
-Function FillItemTypeArrayArmor()
+Function FillItemTypeArmor()
     ItemTypeArmor = new Keyword[2]
     ItemTypeArmor[0] = BM_LicensesArmorItem
     ItemTypeArmor[1] = VendorItemArmor
 EndFunction
 
-Function FillItemTypeArrayClothing()
+Function FillItemTypeClothing()
     ItemTypeClothing = new Keyword[2]
     ItemTypeClothing[0] = BM_LicensesClothingItem
     ItemTypeClothing[1] = VendorItemClothing
 EndFunction
 
-Function FillItemTypeArrayBikini()
-    ItemTypeBikini = new Keyword[128]
+Function FillItemTypeBikini()
+    ; May be subject to override
+    ItemTypeBikini = new Keyword[2]
     ItemTypeBikini[0] = BM_LicensesBikiniItem
+    ItemTypeBikini[1] = Keyword.GetKeyword("EroticArmor")
+EndFunction
 
-    String[] kwArray = bmlmcm.cache_ItemTypeBikini
-    If kwArray && kwArray[0]
-        kwArray = ClearEmpty(kwArray)
-        int i = 1
-        while (i - 1) < kwArray.length && i < ItemTypeBikini.length && kwArray[i]
-            ItemTypeBikini[i] = Keyword.GetKeyword(kwArray[i - 1])
-            i += 1
-        EndWhile
-    EndIf
+Function FillLicenseEnforcementLocs()
+    ; May be subject to override
+    int i = LicenseEnforcementLocs.Length
+    Form[] locArray = bmlUtility.BM_Holds.toArray()
+    while i
+        i -= 1
+        LicenseEnforcementLocs[i].AddForms(locArray)
+    endWhile
 EndFunction
 
 Function PopulateKeywordConfiscationArray()
