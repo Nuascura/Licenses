@@ -153,7 +153,7 @@ string Function GetLicenseSID(string inputID = "") Global
 EndFunction
 
 ; Get - License Time left
-; Parameter 0 asks for a license or violation prefix as string.
+; Parameter 0 asks for an integer corresponding to a license type.
 ; This function returns a remaining time per in-game hours.
 ; If function returns a negative value, the subject license cycle is inactive.
 ; If function returns -1.0, either the subject license cycle is waiting for a refresh or function was given an invalid input.
