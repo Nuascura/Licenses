@@ -33,14 +33,14 @@ Event OnAnimationEvent(ObjectReference akSource, string asEventName)
 EndEvent
 
 Event OnSpellCast(Form akSpell)
-    Spell SpellCast = akSpell as Spell
-    if SpellCast && PO3_SKSEFunctions.GetSpellType(SpellCast) == 11
+    Shout kShout = akSpell as Shout
+    if kShout && !bmlUtility.BM_LicensesIgnoreShout.HasForm(akSpell)
         if !licenses.isMagicViolation && (licenses.hasMagicLicense == false || licenses.isInsured == false)
             if (licenses.hasMagicLicense == true && licenses.isInsured == false)
                 licenses.isUninsuredViolation = 1
             endIf
             licenses.isMagicViolation = 1
-            bmlUtility.LogTrace("Detected Magic Violation (Shout): " + akSpell)
+            bmlUtility.LogTrace("Detected Magic Violation (Shout): " + kShout)
             bmlUtility.AggregateViolations()
         endIf
     endIf
