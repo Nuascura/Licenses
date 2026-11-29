@@ -2,6 +2,8 @@
 Primary
 - Add: Hold-based Licenses.
 - Add: Keyword, BM_LicensesCookItem; whitelist items from Crafting Violations.
+- Add: FormList, BM_LicensesIgnoreShout; whitelist shouts from Magic Violations and Nullify Magicka interruption.
+- Add: Check License Status hotkey.
 - Change: Disable LicenseBook removal.
 - Change: MCM option states will only change once interaction event processes are complete.
 - Change: General optimizations.
@@ -10,6 +12,9 @@ Primary
 Secondary
 - feat: Make Per-Hold Licenses opt-in.
 - feat: Per-Hold License Timers.
+- feat: Allow import for territory filters.
+- feat: Filter spell, shout forms on anim event.
+- refactor: Import ItemTypeBikini override external.
 - refactor: Optimize workbench processes.
 - refactor: Consolidate on-script property referencing.
 - refactor: Whitelist CraftingOvenMarker furnitureObj.
