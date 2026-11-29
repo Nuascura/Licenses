@@ -21,6 +21,8 @@ bool Property isKinkyDialogueFeatureEnabled = false auto conditional
 bool Property isCheckIntervalFeatureEnabled = false auto
 float Property checkInterval = 45.0 auto
 bool Property isCheckLOSFeatureEnabled = false auto
+; Hotkeys
+int Property LicenseStatusKey = -1 auto
 ; Additional Settings
 int Property licenseSellerFaction = 1 auto conditional
 float Property LicenseEnforcerCount = 3.0 auto conditional
@@ -434,6 +436,9 @@ Function ShowPage1()
 	AddSliderOptionST("checkIntervalST", "$LPO_checkInterval", checkInterval, "{0} second(s)", (!isCheckIntervalFeatureEnabled) as int)
 	AddToggleOptionST("isCheckLOSFeatureEnabledST", "$LPO_isCheckLOSFeatureEnabled", isCheckLOSFeatureEnabled)
 	AddSliderOptionST("BM_WICommentChanceST", "$LPO_BM_WICommentChance", BM_WICommentChance.GetValue(), "{0}%")
+	AddEmptyOption()
+	AddHeaderOption("$LPO_Hotkeys")
+	AddKeyMapOptionST("LicenseStatusKeyST", "$LPO_LicenseStatusKey", LicenseStatusKey)
 	AddEmptyOption()
 	AddHeaderOption("$LPO_AdditionalSettings")
 	AddSliderOptionST("LicenseLimitST", "$LPO_LicenseLimit", LicenseLimit, "{0}")
@@ -1032,6 +1037,42 @@ state thaneImmunityUniversalST
 		SetInfoText("$LPO_thaneImmunityUniversalHighlight")
 	endEvent
 endState
+
+state LicenseStatusKeyST
+	event OnKeyMapChangeST(int newKeyCode, string conflictControl, string conflictName)
+		If BypassKeyCodeConflict(conflictControl, conflictName)
+			bmlUtility.KeyChangeOnPlayer(LicenseStatusKey, newKeyCode)
+			LicenseStatusKey = newKeyCode
+			SetKeyMapOptionValueST(LicenseStatusKey)
+		EndIf
+	endEvent
+	event OnDefaultST()
+		bmlUtility.KeyChangeOnPlayer(LicenseStatusKey, -1)
+		LicenseStatusKey = -1
+		SetKeyMapOptionValueST(LicenseStatusKey)
+	endEvent
+	event OnHighlightST()
+		SetInfoText("$LPO_LicenseStatusKeyHighlight")
+	endEvent
+endState
+
+Bool Function BypassKeyCodeConflict(string conflictControl, string conflictName)
+	If ConflictControl != ""
+		
+		If ConflictName != ""
+			ConflictName = "(" + ConflictName + ")"
+		EndIf
+
+		Return ShowMessage("$LPO_KeyMapConflictMessage_{" + ConflictControl + "}{" + ConflictName + "}", True)		
+	EndIf
+	Return True
+EndFunction
+
+String Function GetCustomControl(int keyCode)
+	If keyCode == LicenseStatusKey
+		Return "$LPO_LicenseStatusKey"
+	EndIf
+EndFunction
 
 state LicenseLimitST
 	event OnSliderOpenST()
@@ -2347,6 +2388,9 @@ Bool Function exportConfig()
 	SetIntValue(config, "isCheckLOSFeatureEnabled", isCheckLOSFeatureEnabled as int)
 	SetFloatValue(config, "BM_WICommentChance", BM_WICommentChance.GetValue())
 
+	; General - Hotkeys
+	SetIntValue(config, "LicenseStatusKey", LicenseStatusKey)
+
 	; General - Additional Settings
 	SetIntValue(config, "licenseSellerFaction", licenseSellerFaction)
 	SetFloatValue(config, "LicenseEnforcerCount", LicenseEnforcerCount)
@@ -2503,6 +2547,9 @@ Bool Function importConfig(Bool abSilent = false)
 	checkInterval = GetFloatValue(config, "checkInterval", checkInterval)
 	isCheckLOSFeatureEnabled = GetIntValue(config, "isCheckLOSFeatureEnabled", isCheckLOSFeatureEnabled as int) as Bool
 	BM_WICommentChance.SetValue(GetFloatValue(config, "BM_WICommentChance", BM_WICommentChance.GetValue()))
+
+	; General - Hotkeys
+	LicenseStatusKey = GetIntValue(config, "LicenseStatusKey", LicenseStatusKey)
 
 	; General - Additional Settings
 	licenseSellerFaction = GetIntValue(config, "licenseSellerFaction", licenseSellerFaction)

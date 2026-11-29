@@ -1136,6 +1136,17 @@ Function BM_ExpireWhoreLicense()
 EndFunction
 ; ------------------------------
 
+; ---------- Hotkey Handling ----------
+Function KeyChangeOnPlayer(int oldkeycode = 0, int newkeycode = 0)
+    If oldkeycode > 0
+        bmplayer.UnregisterForKey(oldkeycode)
+    EndIf
+    If newkeycode > 0
+        bmplayer.RegisterForKey(newkeycode)
+    EndIf
+EndFunction
+; ------------------------------
+
 ; ---------- Debuggers / Back-end Refreshers ----------
 ; Refresh license timers and immunities
 Function RefreshStatus()
@@ -1316,6 +1327,7 @@ EndFunction
 
 ; Refresh Features
 Function RefreshFeatures()
+    refreshKeysOnPlayer()
     refreshIntervalCheckFeature()
 	refreshRoutineCalls()
 	refreshPopularityModifier()
@@ -1324,6 +1336,13 @@ Function RefreshFeatures()
     refreshLicenseFeatures()
     refreshActivationLimit()
     refreshArrays()
+EndFunction
+
+Function refreshKeysOnPlayer()
+    bmplayer.UnregisterForAllKeys()
+    If bmlmcm.LicenseStatusKey > 0
+        bmplayer.RegisterForKey(bmlmcm.LicenseStatusKey)
+    EndIf
 EndFunction
 
 Function refreshEnforcementLoc()
@@ -1651,6 +1670,7 @@ FormList Property BM_ExpiringItems auto
 FormList Property BM_PotentialViolations  Auto
 FormList Property BM_PotentialViolations_Ench  Auto
 FormList Property BM_LicensesIgnoreSpell  Auto
+FormList Property BM_LicensesIgnoreShout  Auto
 FormList Property BM_LicensesIgnoreWorldspace  Auto
 Keyword Property BM_LicensesIgnoreLocation Auto
 Int Property enforcementLocIndex = -1 auto hidden
