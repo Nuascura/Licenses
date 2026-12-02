@@ -58,7 +58,8 @@ Function CheckSoftDependencies(BM_Licenses_MCM bmlmcm)
     endIf
 	bmlmcm.SlaveTats_State = false
 	bmlmcm.SlaveTats_Status = ""
-	if (Game.GetModByName("SlaveTats.esp") != 255)
+	if (Game.GetModByName("SlaveTats.esp") != 255) \
+	|| (SKSE.GetPluginVersion("SlaveTatsNG") != -1)
         bmlmcm.SlaveTats_State = true
 		bmlmcm.SlaveTats_Status = "$LPO_Installed"
     endIf
