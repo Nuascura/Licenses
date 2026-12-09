@@ -1,6 +1,7 @@
 Scriptname BM_Player extends ReferenceAlias
 
 import UI
+import PO3_Events_Alias
 
 BM_Licenses Property licenses auto
 BM_Licenses_Utility Property bmlUtility Auto
@@ -17,6 +18,7 @@ Function OnLoad()
 
     RegisterForAnimationEvent(PlayerRef, "MRh_SpellFire_Event")
     RegisterForAnimationEvent(PlayerRef, "MLh_SpellFire_Event")
+    RegisterForShoutAttack(self)
 
     RegisterHotkeys()
 EndFunction
@@ -95,15 +97,14 @@ Event OnAnimationEvent(ObjectReference akSource, string asEventName)
     endIf
 EndEvent
 
-Event OnSpellCast(Form akSpell)
-    Shout kShout = akSpell as Shout
-    if kShout && !bmlUtility.BM_LicensesIgnoreShout.HasForm(akSpell)
+Event OnPlayerShoutAttack(Shout akShout)
+    if akShout && !bmlUtility.BM_LicensesIgnoreShout.HasForm(akShout)
         if !licenses.isMagicViolation && (licenses.hasMagicLicense == false || licenses.isInsured == false)
             if (licenses.hasMagicLicense == true && licenses.isInsured == false)
                 licenses.isUninsuredViolation = 1
             endIf
             licenses.isMagicViolation = 1
-            bmlUtility.LogTrace("Detected Magic Violation (Shout): " + kShout)
+            bmlUtility.LogTrace("Detected Magic Violation (Shout): " + akShout)
             bmlUtility.AggregateViolations()
         endIf
     endIf
