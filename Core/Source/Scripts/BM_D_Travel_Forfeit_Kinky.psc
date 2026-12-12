@@ -7,13 +7,9 @@ Function Fragment_0(ObjectReference akSpeakerRef)
 Actor akSpeaker = akSpeakerRef as Actor
 ;BEGIN CODE
 bmlUtility.BM_ExpireTravelPermit()
-if bmlUtility.licenseViolationCheckQuest.IsRunning()
-    bmlUtility.licenseViolationCheckQuest.stop()
+if !BM_API.HasValidTeammateBySex(BM_FollowerMale.GetValue(), BM_FollowerFemale.GetValue())
+    bmlUtility.StoreSavedLocation()
 endIf
-bmlUtility.savedLoc = bmlUtility.lastLoc
-bmlUtility.savedSpace = bmlUtility.lastSpace
-bmlUtility.GameMessage(bmlUtility.licenses.MessageTravelLocated)
-bmlUtility.startViolationCheckQuest()
 ;END CODE
 EndFunction
 ;END FRAGMENT
@@ -21,3 +17,5 @@ EndFunction
 ;END FRAGMENT CODE - Do not edit anything between this and the begin comment
 
 BM_Licenses_Utility Property bmlUtility Auto
+GlobalVariable Property BM_FollowerMale  Auto
+GlobalVariable Property BM_FollowerFemale  Auto

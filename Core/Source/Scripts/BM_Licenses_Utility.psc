@@ -1113,9 +1113,6 @@ Function BM_ExpireTravelPermit()
         licenses.travelPermitCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[7].GetValue())) as int
     endIf
     licenses.TravelPermit = False
-    if !HasValidTeammateBySex(bmlmcm.BM_FollowerMale.GetValue(), bmlmcm.BM_FollowerFemale.GetValue())
-        StoreSavedLocation()
-    endIf
 EndFunction
 
 Function BM_ExpireCollarExemption()
