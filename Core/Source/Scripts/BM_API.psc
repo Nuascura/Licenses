@@ -532,7 +532,7 @@ EndFunction
 
 Form[] Function GetFormArrayValidated(Form[] akForms, Form akDefault) Global
     If akForms
-        If akForms[0]
+        If akForms[0] || akForms[akForms.Length - 1]
             Return akForms
         ElseIf akForms.Length == 1
             akForms[0] = akDefault
