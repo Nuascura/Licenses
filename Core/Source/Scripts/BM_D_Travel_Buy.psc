@@ -6,7 +6,11 @@ Scriptname BM_D_Travel_Buy Extends TopicInfo Hidden
 Function Fragment_3(ObjectReference akSpeakerRef)
 Actor akSpeaker = akSpeakerRef as Actor
 ;BEGIN CODE
-bmlUtility.BM_PurchaseTravelPermit(locForms = new Form[1])
+If bmlmcm.LicenseTerritories
+    bmlUtility.BM_PurchaseTravelPermit(locForms = licenses.LicenseEnforcementLocs[7].toArray())
+Else
+    bmlUtility.BM_PurchaseTravelPermit(locForms = new Form[1])
+EndIf
 ;END CODE
 EndFunction
 ;END FRAGMENT
@@ -14,3 +18,5 @@ EndFunction
 ;END FRAGMENT CODE - Do not edit anything between this and the begin comment
 
 BM_Licenses_Utility Property bmlUtility Auto
+BM_Licenses_MCM Property bmlmcm Auto
+BM_Licenses Property licenses Auto
