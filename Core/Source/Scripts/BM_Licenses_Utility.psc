@@ -206,6 +206,15 @@ Bool Function StoreSavedLocation()
     return False
 EndFunction
 
+Bool Function ClearSavedLocation()
+    If licenses.hasTravelPermit || HasValidTeammateBySex(bmlmcm.BM_FollowerMale.GetValue(), bmlmcm.BM_FollowerFemale.GetValue())
+        savedLoc = None
+        savedSpace = None
+        Return True
+    EndIf
+    Return False
+EndFunction
+
 Function ValidateLocNested(Location akNewLoc, WorldSpace akNewSpace, FormList LocList, Keyword akKeyword = none)
     Location validatedLoc = FindLocFromParent(akNewLoc, LocList, akKeyword)
     if validatedLoc
@@ -910,7 +919,7 @@ Function BM_PurchaseTravelPermit(bool pay = true, bool lifetime = false, Form[] 
     licenses.LicenseLocs[7].AddForms(GetFormArrayValidated(locForms, enforcementLoc))
     SendCustomEvent_SingleInt("BM-LPO_LicensePurchased", 7)
 
-    licenses.ClearSavedLocForms()
+    ClearSavedLocation()
 EndFunction
 
 Function BM_PurchaseCollarExemption(bool pay = true, bool lifetime = false, Form[] locForms)
@@ -1355,6 +1364,7 @@ Function RefreshFeatures()
     refreshEnforcementLoc()
     refreshLicenseFeatures()
     refreshActivationLimit()
+    refreshSavedLocForms()
     refreshArrays()
 EndFunction
 
@@ -1451,6 +1461,12 @@ Function refreshLicenseSeller()
 	elseIf bmlmcm.licenseSellerFaction == 2
 		bmlmcm.BM_SellerSteward.SetValue(1.0)
 	endIf
+EndFunction
+
+Function refreshSavedLocForms()
+    If !ClearSavedLocation()
+        StoreSavedLocation()
+    EndIf
 EndFunction
 
 Function refreshArrays()

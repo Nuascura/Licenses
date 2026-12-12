@@ -194,11 +194,6 @@ Function RemoveDeviousDevicesCollar()
     endIf
 EndFunction
 
-Function ClearSavedLocForms()
-    bmlUtility.savedLoc = None
-    bmlUtility.savedSpace = None
-EndFunction
-
 Function ResetViolations(int type = 0)
     bmlUtility.LogTrace("ResetViolations() Type: " + type)
 
