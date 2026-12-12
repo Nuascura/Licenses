@@ -500,6 +500,22 @@ WorldSpace Function FindWorldFromDoor(ObjectReference[] DoorArray, FormList Worl
     return CachedSpace
 EndFunction
 
+Bool Function HasValidTeammateBySex(Bool AllowMaleTeammate, Bool AllowFemaleTeammate) Global
+    if AllowMaleTeammate || AllowFemaleTeammate
+        Actor[] PlayerFollowers = PO3_SKSEFunctions.GetPlayerFollowers()
+        int arrayLength = PlayerFollowers.Length
+        int i = 0
+        while i < arrayLength
+            Bool TeammateIsFemale = (PlayerFollowers[i].GetBaseObject() as ActorBase).GetSex() as Bool
+            if (!TeammateIsFemale && AllowMaleTeammate) || (TeammateIsFemale && AllowFemaleTeammate)
+                return true
+            endIf
+            i += 1
+        endWhile
+    endIf
+    return false
+EndFunction
+
 Function RevertListsArray(FormList akLists) Global
     int i = akLists.GetSize()
     while i

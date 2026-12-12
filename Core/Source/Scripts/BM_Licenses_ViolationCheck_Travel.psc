@@ -16,23 +16,18 @@ Auto State Run
         if !licenses.isTravelViolation
     
             ; Return conditions
-            if IsAccompanied()
-                bmlUtility.savedLoc = None
-                bmlUtility.savedSpace = None
+            If BM_API.HasValidTeammateBySex(bmlmcm.BM_FollowerMale.GetValue(), bmlmcm.BM_FollowerFemale.GetValue())
+                bmlUtility.savedLoc = NONE
+                bmlUtility.savedSpace = NONE
                 return
-            elseIf bmlmcm.isLimitToCitySpaceEnabled && bmlUtility.BM_LicensesIgnoreWorldspace.HasForm(bmlUtility.currSpace)
+            ElseIf (bmlmcm.isLimitToCitySpaceEnabled && bmlUtility.BM_LicensesIgnoreWorldspace.HasForm(bmlUtility.currSpace))
                 return
-            endIf
+            EndIf
             
             ; Main module body
             if !licenses.hasTravelPermit
                 if !bmlUtility.savedLoc
-                    if licenses.isInCity && bmlUtility.currLoc.IsSameLocation(bmlUtility.lastLoc, Keyword.GetKeyword("LocTypeCity")) \
-                    || licenses.isInTown && bmlUtility.currLoc.IsSameLocation(bmlUtility.lastLoc, Keyword.GetKeyword("LocTypeTown"))
-                    ; if there is no saved location, set current City or Town location as saved location
-                        bmlUtility.savedLoc = bmlUtility.lastLoc
-                        bmlUtility.savedSpace = bmlUtility.lastSpace
-                        bmlUtility.GameMessage(licenses.MessageTravelLocated)
+                    if bmlUtility.StoreSavedLocation()
                         return
                     endIf
                     bmlUtility.LogTrace("ViolationCheck_Travel: Licenses couldn't satisfy conditions to mark a saved location or worldspace")
@@ -76,22 +71,4 @@ Function SetTravelViolation()
     bmlUtility.savedLoc = none
     bmlUtility.savedSpace = none
     bmlUtility.GameMessage(licenses.MessageTravelMissing)
-EndFunction
-
-Bool Function IsAccompanied()
-    Bool AllowMaleTeammate = bmlmcm.BM_FollowerMale.GetValue() as Bool
-    Bool AllowFemaleTeammate = bmlmcm.BM_FollowerFemale.GetValue() as Bool
-    if AllowMaleTeammate || AllowFemaleTeammate
-        Actor[] PlayerFollowers = PO3_SKSEFunctions.GetPlayerFollowers()
-        int arrayLength = PlayerFollowers.Length
-        int i = 0
-        while i < arrayLength
-            Bool TeammateIsFemale = (PlayerFollowers[i].GetBaseObject() as ActorBase).GetSex() as Bool
-            if (!TeammateIsFemale && AllowMaleTeammate) || (TeammateIsFemale && AllowFemaleTeammate)
-                return true
-            endIf
-            i += 1
-        endWhile
-    endIf
-    return false
 EndFunction

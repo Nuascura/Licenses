@@ -182,11 +182,28 @@ Function CheckLocation()
         else
             currSpace = PlayerActorRef.GetWorldSpace()
         endIf
+
         licenses.isInCity = GetIsInCity()
         licenses.isInTown = GetIsInTown()
 
         refreshEnforcementLoc()
     endIf
+EndFunction
+
+Bool Function StoreSavedLocation()
+    if !currLoc
+        return False
+    endIf
+
+    if licenses.isInCity && currLoc.IsSameLocation(lastLoc, LocTypeCity) \
+    || licenses.isInTown && currLoc.IsSameLocation(lastLoc, LocTypeTown)
+    ; if there is no saved location, set current City or Town location as saved location
+        savedLoc = lastLoc
+        savedSpace = lastSpace
+        GameMessage(licenses.MessageTravelLocated)
+        return True
+    endIf
+    return False
 EndFunction
 
 Function ValidateLocNested(Location akNewLoc, WorldSpace akNewSpace, FormList LocList, Keyword akKeyword = none)
@@ -1087,6 +1104,9 @@ Function BM_ExpireTravelPermit()
         licenses.travelPermitCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[7].GetValue())) as int
     endIf
     licenses.TravelPermit = False
+    if !HasValidTeammateBySex(bmlmcm.BM_FollowerMale.GetValue(), bmlmcm.BM_FollowerFemale.GetValue())
+        StoreSavedLocation()
+    endIf
 EndFunction
 
 Function BM_ExpireCollarExemption()
