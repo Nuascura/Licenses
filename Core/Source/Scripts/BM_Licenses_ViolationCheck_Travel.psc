@@ -38,15 +38,19 @@ Auto State Run
                     bmlUtility.LogTrace("ViolationCheck_Travel: Licenses couldn't satisfy conditions to mark a saved location or worldspace")
                 else
                     if bmlUtility.currLoc
-                        if licenses.isInCity && bmlUtility.currLoc.IsSameLocation(bmlUtility.savedLoc, Keyword.GetKeyword("LocTypeCity")) \
-                        && (!bmlmcm.isLimitToCitySpaceEnabled || (bmlUtility.savedSpace == bmlUtility.lastSpace))
-                            ; check city or worldspace against saved location or worldspace
-                            bmlUtility.LogTrace("Found player in marked city.")
-                            return
-                        elseIf licenses.isInTown && bmlUtility.currLoc.IsSameLocation(bmlUtility.savedLoc, Keyword.GetKeyword("LocTypeTown"))
-                            ; check town against saved location
-                            bmlUtility.LogTrace("Found player in marked town.")
-                            return
+                        if licenses.isInCity
+                            if bmlUtility.currLoc.IsSameLocation(bmlUtility.savedLoc, Keyword.GetKeyword("LocTypeCity")) \
+                            && (!bmlmcm.isLimitToCitySpaceEnabled || (bmlUtility.savedSpace == bmlUtility.lastSpace))
+                                ; check city or worldspace against saved location or worldspace
+                                bmlUtility.LogTrace("Found player in marked city.")
+                                return
+                            endIf
+                        elseIf licenses.isInTown
+                            if bmlUtility.currLoc.IsSameLocation(bmlUtility.savedLoc, Keyword.GetKeyword("LocTypeTown"))
+                                ; check town against saved location
+                                bmlUtility.LogTrace("Found player in marked town.")
+                                return
+                            endIf
                         endIf
                     endIf
                     bmlUtility.LogTrace("ViolationCheck_Travel: Licenses found player outside a marked location or worldspace")
