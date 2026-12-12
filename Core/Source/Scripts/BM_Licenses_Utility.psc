@@ -1155,7 +1155,7 @@ Function RefreshStatus()
     CheckExceptionState()
     CheckLicenseStatus()
     CheckStorageStatus(false)
-    CheckDeviousDevicesStatus()
+    DD_CheckPlayerCollar()
 EndFunction
 
 ; Refresh license statuses
@@ -1488,7 +1488,7 @@ Function DD_FlagPlayerCollar(bool isWorn)
     BM_IsPlayerCollared.SetValue(isWorn as int)
 EndFunction
 
-Function CheckDeviousDevicesStatus()
+Function DD_CheckPlayerCollar()
     if bmlmcm.DeviousDevices_State
         BM_IsPlayerCollared.SetValue(HasCollarEquipped(bmlInit.kzadAPI, PlayerActorRef) as int)
     endIf
