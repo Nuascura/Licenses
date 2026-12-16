@@ -286,6 +286,8 @@ bool Function PurchaseLicense(int LicenseType, bool SubtractGold = true, bool Li
         return false
     endIf
 
+    ValidLocs = GetFormArrayValidated(ValidLocs, bmlUtility.enforcementLoc)
+
     If LicenseType == 0
         bmlUtility.BM_PurchaseArmorLicense(SubtractGold, Lifetime, ValidLocs)
     elseIf LicenseType == 1
@@ -321,39 +323,42 @@ EndFunction
 
 ; Expire License
 ; Parameter 0 asks for an integer corresponding to a license type.
-; Parameter 1 asks if you want to push to refresh mod-wide variables. If manually expiring multiple licenses in succession, pass true only with the last ExpireLicense call.
+; Parameter 1 asks for an array of LocTypeHold locations. An empty array "new Form[1]" tells LPO to select the player's current hold.
+; Parameter 2 asks if you want to push to refresh mod-wide variables. If manually expiring multiple licenses in succession, pass true only with the last ExpireLicense call.
 ; Note: This function prematurely ends active license cycles. If you want to steal a license, use RemoveItem() or RemoveLicense() below.
-bool Function ExpireLicense(int LicenseType, bool Push = true, BM_Licenses_Utility bmlUtility = none) Global
+bool Function ExpireLicense(int LicenseType, Form[] ValidLocs, bool Push = true, BM_Licenses_Utility bmlUtility = none) Global
     if !bmlUtility
         bmlUtility = GetUtility()
     endIf
+
+    ValidLocs = GetFormArrayValidated(ValidLocs, bmlUtility.enforcementLoc)
     
     If LicenseType == 0
-        bmlUtility.BM_ExpireArmorLicense()
+        bmlUtility.BM_ExpireArmorLicense(ValidLocs)
     elseIf LicenseType == 1
-        bmlUtility.BM_ExpireBikiniLicense()
+        bmlUtility.BM_ExpireBikiniLicense(ValidLocs)
     elseIf LicenseType == 2
-        bmlUtility.BM_ExpireBikiniExemption()
+        bmlUtility.BM_ExpireBikiniExemption(ValidLocs)
     elseIf LicenseType == 3
-        bmlUtility.BM_ExpireClothingLicense()
+        bmlUtility.BM_ExpireClothingLicense(ValidLocs)
     elseIf LicenseType == 4
-        bmlUtility.BM_ExpireMagicLicense()
+        bmlUtility.BM_ExpireMagicLicense(ValidLocs)
     elseIf LicenseType == 5
-        bmlUtility.BM_ExpireWeaponLicense()
+        bmlUtility.BM_ExpireWeaponLicense(ValidLocs)
     elseIf LicenseType == 6
-        bmlUtility.BM_ExpireCraftingLicense()
+        bmlUtility.BM_ExpireCraftingLicense(ValidLocs)
     elseIf LicenseType == 7
-        bmlUtility.BM_ExpireTravelPermit()
+        bmlUtility.BM_ExpireTravelPermit(ValidLocs)
     elseIf LicenseType == 8
-        bmlUtility.BM_ExpireCollarExemption()
+        bmlUtility.BM_ExpireCollarExemption(ValidLocs)
     elseIf LicenseType == 9
-        bmlUtility.BM_ExpireLifeInsurance()
+        bmlUtility.BM_ExpireLifeInsurance(ValidLocs)
     elseIf LicenseType == 10
-        bmlUtility.BM_ExpireCurfewExemption()
+        bmlUtility.BM_ExpireCurfewExemption(ValidLocs)
     elseIf LicenseType == 11
-        bmlUtility.BM_ExpireTradingLicense()
+        bmlUtility.BM_ExpireTradingLicense(ValidLocs)
     elseIf LicenseType == 12
-        bmlUtility.BM_ExpireWhoreLicense()
+        bmlUtility.BM_ExpireWhoreLicense(ValidLocs)
     else
         return false
     endIf

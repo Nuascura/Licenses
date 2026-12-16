@@ -37,8 +37,8 @@ bool Function PurchaseLicense(int LicenseType, bool SubtractGold = true, bool Li
     return BM_API.PurchaseLicense(LicenseType, SubtractGold, Lifetime, ValidLocs, CheckSafety, self)
 EndFunction
 
-bool Function ExpireLicense(int LicenseType, Form[] ExpiredLocs, bool Push = true)
-    return BM_API.ExpireLicense(LicenseType, Push, self)
+bool Function ExpireLicense(int LicenseType, Form[] ValidLocs, bool Push = true)
+    return BM_API.ExpireLicense(LicenseType, ValidLocs, Push, self)
 EndFunction
 
 bool Function RemoveLicense(int LicenseType, int LicenseCount = 0, ObjectReference DestinationContainer = None, bool CheckSafety = true)
@@ -742,9 +742,6 @@ EndFunction
 
 ; ---------- License Purchase Functions ----------
 Function BM_PurchaseArmorLicense(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
-
-    SendModEvent("BM-LPO_ArmorLicense_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.armorLicenseExpirationTime = -2
         if pay
@@ -762,6 +759,7 @@ Function BM_PurchaseArmorLicense(bool pay = true, bool lifetime = false, Form[] 
     if locForms.Length > 1
         StoreExpirationTime(licenses.armorLicenseExpirationTime, licenses.armorLicenseExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_ArmorLicense_" + PlayerActorFormID + "_Activate")
 
     licenses.ArmorLicense = True
     licenses.LicenseLocs[0].AddForms(locForms)
@@ -769,9 +767,6 @@ Function BM_PurchaseArmorLicense(bool pay = true, bool lifetime = false, Form[] 
 EndFunction
 
 Function BM_PurchaseBikiniLicense(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
-
-    SendModEvent("BM-LPO_BikiniLicense_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.bikiniLicenseExpirationTime = -2
         if pay
@@ -789,6 +784,7 @@ Function BM_PurchaseBikiniLicense(bool pay = true, bool lifetime = false, Form[]
     if locForms.Length > 1
         StoreExpirationTime(licenses.bikiniLicenseExpirationTime, licenses.bikiniLicenseExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_BikiniLicense_" + PlayerActorFormID + "_Activate")
 
     licenses.BikiniLicense = True
     licenses.LicenseLocs[1].AddForms(locForms)
@@ -796,9 +792,6 @@ Function BM_PurchaseBikiniLicense(bool pay = true, bool lifetime = false, Form[]
 EndFunction
 
 Function BM_PurchaseBikiniExemption(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
-
-    SendModEvent("BM-LPO_BikiniExemption_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.bikiniExemptionExpirationTime = -2
         if pay
@@ -816,6 +809,7 @@ Function BM_PurchaseBikiniExemption(bool pay = true, bool lifetime = false, Form
     if locForms.Length > 1
         StoreExpirationTime(licenses.bikiniExemptionExpirationTime, licenses.bikiniExemptionExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_BikiniExemption_" + PlayerActorFormID + "_Activate")
 
     licenses.BikiniExemption = True
     licenses.LicenseLocs[2].AddForms(locForms)
@@ -823,9 +817,6 @@ Function BM_PurchaseBikiniExemption(bool pay = true, bool lifetime = false, Form
 EndFunction
 
 Function BM_PurchaseClothingLicense(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
-
-    SendModEvent("BM-LPO_ClothingLicense_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.clothingLicenseExpirationTime = -2
         if pay
@@ -843,6 +834,7 @@ Function BM_PurchaseClothingLicense(bool pay = true, bool lifetime = false, Form
     if locForms.Length > 1
         StoreExpirationTime(licenses.clothingLicenseExpirationTime, licenses.clothingLicenseExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_ClothingLicense_" + PlayerActorFormID + "_Activate")
 
     licenses.ClothingLicense = True
     licenses.LicenseLocs[3].AddForms(locForms)
@@ -850,9 +842,6 @@ Function BM_PurchaseClothingLicense(bool pay = true, bool lifetime = false, Form
 EndFunction
 
 Function BM_PurchaseMagicLicense(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
-
-    SendModEvent("BM-LPO_MagicLicense_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.magicLicenseExpirationTime = -2
         if pay
@@ -870,6 +859,7 @@ Function BM_PurchaseMagicLicense(bool pay = true, bool lifetime = false, Form[] 
     if locForms.Length > 1
         StoreExpirationTime(licenses.magicLicenseExpirationTime, licenses.magicLicenseExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_MagicLicense_" + PlayerActorFormID + "_Activate")
 
     licenses.MagicLicense = True
     licenses.LicenseLocs[4].AddForms(locForms)
@@ -881,9 +871,6 @@ Function BM_PurchaseMagicLicense(bool pay = true, bool lifetime = false, Form[] 
 EndFunction
 
 Function BM_PurchaseWeaponLicense(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
-
-    SendModEvent("BM-LPO_WeaponLicense_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.weaponLicenseExpirationTime = -2
         if pay
@@ -901,6 +888,7 @@ Function BM_PurchaseWeaponLicense(bool pay = true, bool lifetime = false, Form[]
     if locForms.Length > 1
         StoreExpirationTime(licenses.weaponLicenseExpirationTime, licenses.weaponLicenseExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_WeaponLicense_" + PlayerActorFormID + "_Activate")
 
     licenses.WeaponLicense = True
     licenses.LicenseLocs[5].AddForms(locForms)
@@ -910,7 +898,6 @@ Endfunction
 Function BM_PurchaseCraftingLicense(bool pay = true, bool lifetime = false, Form[] locForms)
     locForms = GetFormArrayValidated(locForms, enforcementLoc)
 
-    SendModEvent("BM-LPO_CraftingLicense_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.craftingLicenseExpirationTime = -2
         if pay
@@ -928,6 +915,7 @@ Function BM_PurchaseCraftingLicense(bool pay = true, bool lifetime = false, Form
     if locForms.Length > 1
         StoreExpirationTime(licenses.craftingLicenseExpirationTime, licenses.craftingLicenseExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_CraftingLicense_" + PlayerActorFormID + "_Activate")
 
     licenses.CraftingLicense = True
     licenses.LicenseLocs[6].AddForms(locForms)
@@ -935,9 +923,6 @@ Function BM_PurchaseCraftingLicense(bool pay = true, bool lifetime = false, Form
 EndFunction
 
 Function BM_PurchaseTravelPermit(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
-
-    SendModEvent("BM-LPO_TravelPermit_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.travelPermitExpirationTime = -2
         if pay
@@ -955,6 +940,7 @@ Function BM_PurchaseTravelPermit(bool pay = true, bool lifetime = false, Form[] 
     if locForms.Length > 1
         StoreExpirationTime(licenses.travelPermitExpirationTime, licenses.travelPermitExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_TravelPermit_" + PlayerActorFormID + "_Activate")
 
     licenses.TravelPermit = True
     licenses.LicenseLocs[7].AddForms(locForms)
@@ -964,9 +950,6 @@ Function BM_PurchaseTravelPermit(bool pay = true, bool lifetime = false, Form[] 
 EndFunction
 
 Function BM_PurchaseCollarExemption(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
-
-    SendModEvent("BM-LPO_CollarExemption_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.collarExemptionExpirationTime = -2
         if pay
@@ -984,6 +967,7 @@ Function BM_PurchaseCollarExemption(bool pay = true, bool lifetime = false, Form
     if locForms.Length > 1
         StoreExpirationTime(licenses.collarExemptionExpirationTime, licenses.collarExemptionExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_CollarExemption_" + PlayerActorFormID + "_Activate")
 
     licenses.CollarExemption = True
     licenses.LicenseLocs[8].AddForms(locForms)
@@ -993,9 +977,6 @@ Function BM_PurchaseCollarExemption(bool pay = true, bool lifetime = false, Form
 EndFunction
 
 Function BM_PurchaseLifeInsurance(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
-
-    SendModEvent("BM-LPO_Insurance_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.insuranceExpirationTime = -2
         if pay
@@ -1013,6 +994,7 @@ Function BM_PurchaseLifeInsurance(bool pay = true, bool lifetime = false, Form[]
     if locForms.Length > 1
         StoreExpirationTime(licenses.insuranceExpirationTime, licenses.insuranceExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_Insurance_" + PlayerActorFormID + "_Activate")
 
     licenses.Insurance = True
     licenses.LicenseLocs[9].AddForms(locForms)
@@ -1024,9 +1006,6 @@ Function BM_PurchaseLifeInsurance(bool pay = true, bool lifetime = false, Form[]
 EndFunction
 
 Function BM_PurchaseCurfewExemption(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
-
-    SendModEvent("BM-LPO_CurfewExemption_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.curfewExemptionExpirationTime = -2
         if pay
@@ -1044,6 +1023,7 @@ Function BM_PurchaseCurfewExemption(bool pay = true, bool lifetime = false, Form
     if locForms.Length > 1
         StoreExpirationTime(licenses.curfewExemptionExpirationTime, licenses.curfewExemptionExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_CurfewExemption_" + PlayerActorFormID + "_Activate")
 
     licenses.CurfewExemption = True
     licenses.LicenseLocs[10].AddForms(locForms)
@@ -1051,9 +1031,6 @@ Function BM_PurchaseCurfewExemption(bool pay = true, bool lifetime = false, Form
 EndFunction
 
 Function BM_PurchaseTradingLicense(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
-
-    SendModEvent("BM-LPO_TradingLicense_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.tradingLicenseExpirationTime = -2
         if pay
@@ -1071,6 +1048,7 @@ Function BM_PurchaseTradingLicense(bool pay = true, bool lifetime = false, Form[
     if locForms.Length > 1
         StoreExpirationTime(licenses.tradingLicenseExpirationTime, licenses.tradingLicenseExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_TradingLicense_" + PlayerActorFormID + "_Activate")
 
     licenses.TradingLicense = True
     licenses.LicenseLocs[11].AddForms(locForms)
@@ -1078,9 +1056,6 @@ Function BM_PurchaseTradingLicense(bool pay = true, bool lifetime = false, Form[
 EndFunction
 
 Function BM_PurchaseWhoreLicense(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
-
-    SendModEvent("BM-LPO_WhoreLicense_" + PlayerActorRef.GetFormID() + "_Activate")
     if lifetime
         licenses.whoreLicenseExpirationTime = -2
         if pay
@@ -1098,140 +1073,185 @@ Function BM_PurchaseWhoreLicense(bool pay = true, bool lifetime = false, Form[] 
     if locForms.Length > 1
         StoreExpirationTime(licenses.whoreLicenseExpirationTime, licenses.whoreLicenseExpirationTimeArr, locForms)
     endIf
+    SendModEvent("BM-LPO_WhoreLicense_" + PlayerActorFormID + "_Activate")
 
     licenses.WhoreLicense = True
     licenses.LicenseLocs[12].AddForms(locForms)
     SendCustomEvent_SingleInt("BM-LPO_LicensePurchased", 12)
-EndFunction
-
-Function StoreExpirationTime(Float value, Float[] expirationArray, Form[] locForms)
-    int i = locForms.Length
-    while i
-        i -= 1
-        expirationArray[BM_Holds.Find(locForms[i])] = value
-    endWhile
 EndFunction
 ; ------------------------------
 
 ; ---------- License Expire Functions ----------
 ; These are manual expiration calls that can run independent of the usual daily checker
 ; Call ModeratorUpdater() after license expirations if they are run outside daily checker
-Function BM_ExpireArmorLicense()
-    SendModEvent("BM-LPO_ArmorLicense_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireArmorLicense(Form[] locForms)
     licenses.armorLicenseExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.armorLicenseCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[0].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.armorLicenseExpirationTime, licenses.armorLicenseExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_ArmorLicense_" + PlayerActorFormID + "_Deactivate")
+
     licenses.ArmorLicense = False
 EndFunction
 
-Function BM_ExpireBikiniLicense()
-    SendModEvent("BM-LPO_BikiniLicense_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireBikiniLicense(Form[] locForms)
     licenses.bikiniLicenseExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.bikiniLicenseCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[1].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.bikiniLicenseExpirationTime, licenses.bikiniLicenseExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_BikiniLicense_" + PlayerActorFormID + "_Deactivate")
+
     licenses.BikiniLicense = False
 EndFunction
 
-Function BM_ExpireBikiniExemption()
-    SendModEvent("BM-LPO_BikiniExemption_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireBikiniExemption(Form[] locForms)
     licenses.bikiniExemptionExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.bikiniExemptionCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown,LicenseDurations[2].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.bikiniExemptionExpirationTime, licenses.bikiniExemptionExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_BikiniExemption_" + PlayerActorFormID + "_Deactivate")
+
     licenses.BikiniExemption = False
 EndFunction
 
-Function BM_ExpireClothingLicense()
-    SendModEvent("BM-LPO_ClothingLicense_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireClothingLicense(Form[] locForms)
     licenses.clothingLicenseExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.clothingLicenseCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[3].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.clothingLicenseExpirationTime, licenses.clothingLicenseExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_ClothingLicense_" + PlayerActorFormID + "_Deactivate")
+
     licenses.ClothingLicense = False
 EndFunction
 
-Function BM_ExpireMagicLicense()
-    SendModEvent("BM-LPO_MagicLicense_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireMagicLicense(Form[] locForms)
     licenses.magicLicenseExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.magicLicenseCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[4].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.magicLicenseExpirationTime, licenses.magicLicenseExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_MagicLicense_" + PlayerActorFormID + "_Deactivate")
+
     licenses.MagicLicense = False
     BM_LenientCurseViolation.SetValue(1.0)
 EndFunction
 
-Function BM_ExpireWeaponLicense()
-    SendModEvent("BM-LPO_WeaponLicense_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireWeaponLicense(Form[] locForms)
     licenses.weaponLicenseExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.weaponLicenseCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[5].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.weaponLicenseExpirationTime, licenses.weaponLicenseExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_WeaponLicense_" + PlayerActorFormID + "_Deactivate")
+    
     licenses.WeaponLicense = False
 Endfunction
 
-Function BM_ExpireCraftingLicense()
-    SendModEvent("BM-LPO_CraftingLicense_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireCraftingLicense(Form[] locForms)
     licenses.craftingLicenseExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.craftingLicenseCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[6].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.craftingLicenseExpirationTime, licenses.craftingLicenseExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_CraftingLicense_" + PlayerActorFormID + "_Deactivate")
+    
     licenses.CraftingLicense = False
 EndFunction
 
-Function BM_ExpireTravelPermit()
-    SendModEvent("BM-LPO_TravelPermit_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireTravelPermit(Form[] locForms)
     licenses.travelPermitExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.travelPermitCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[7].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.travelPermitExpirationTime, licenses.travelPermitExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_TravelPermit_" + PlayerActorFormID + "_Deactivate")
+
     licenses.TravelPermit = False
 EndFunction
 
-Function BM_ExpireCollarExemption()
-    SendModEvent("BM-LPO_CollarExemption_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireCollarExemption(Form[] locForms)
     licenses.collarExemptionExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.collarExemptionCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[8].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.collarExemptionExpirationTime, licenses.collarExemptionExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_CollarExemption_" + PlayerActorFormID + "_Deactivate")
+
     licenses.CollarExemption = False
 EndFunction
 
-Function BM_ExpireLifeInsurance()
-    SendModEvent("BM-LPO_Insurance_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireLifeInsurance(Form[] locForms)
     licenses.insuranceExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.insuranceCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[9].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.insuranceExpirationTime, licenses.insuranceExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_Insurance_" + PlayerActorFormID + "_Deactivate")
+
     licenses.Insurance = False
 EndFunction
 
-Function BM_ExpireCurfewExemption()
-    SendModEvent("BM-LPO_CurfewExemption_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireCurfewExemption(Form[] locForms)
     licenses.curfewExemptionExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.curfewExemptionCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[10].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.curfewExemptionExpirationTime, licenses.curfewExemptionExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_CurfewExemption_" + PlayerActorFormID + "_Deactivate")
+
     licenses.CurfewExemption = False
     BM_LenientCurfewViolation.SetValue(1.0)
 EndFunction
 
-Function BM_ExpireTradingLicense()
-    SendModEvent("BM-LPO_TradingLicense_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireTradingLicense(Form[] locForms)
     licenses.tradingLicenseExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.tradingLicenseCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[11].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.tradingLicenseExpirationTime, licenses.tradingLicenseExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_TradingLicense_" + PlayerActorFormID + "_Deactivate")
+
     licenses.TradingLicense = False
 EndFunction
 
-Function BM_ExpireWhoreLicense()
-    SendModEvent("BM-LPO_WhoreLicense_" + PlayerActorFormID + "_Deactivate")
+Function BM_ExpireWhoreLicense(Form[] locForms)
     licenses.whoreLicenseExpirationTime = -1.0
     if bmlmcm.LicenseCooldown != 0
         licenses.whoreLicenseCooldownTime = (GameDaysPassed.getValue() + GetCooldown(bmlmcm.LicenseCooldown, LicenseDurations[12].GetValue())) as int
     endIf
+    if locForms.Length > 1
+        StoreExpirationTime(licenses.whoreLicenseExpirationTime, licenses.whoreLicenseExpirationTimeArr, locForms)
+    endIf
+    SendModEvent("BM-LPO_WhoreLicense_" + PlayerActorFormID + "_Deactivate")
+
     licenses.WhoreLicense = False
 EndFunction
 ; ------------------------------
@@ -1260,10 +1280,12 @@ EndFunction
 
 ; Refresh license statuses
 Function RefreshLicenseStatus(float currentTime)
+    Form[] currEnforcementLoc = GetFormAsArray(enforcementLoc)
+
     if (licenses.armorLicenseExpirationTime >= 0)
         if (currentTime >= licenses.armorLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[0])
-            BM_ExpireArmorLicense()
+            BM_ExpireArmorLicense(currEnforcementLoc)
         elseIf (licenses.armorLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[0], Math.ceiling(24 * (licenses.armorLicenseExpirationTime - currentTime)))
         endIf
@@ -1271,7 +1293,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.bikiniLicenseExpirationTime >= 0)
         if (currentTime >= licenses.bikiniLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[1])
-            BM_ExpireBikiniLicense()
+            BM_ExpireBikiniLicense(currEnforcementLoc)
         elseIf (licenses.bikiniLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[1], Math.ceiling(24 * (licenses.bikiniLicenseExpirationTime - currentTime)))
         endIf
@@ -1279,7 +1301,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.bikiniExemptionExpirationTime >= 0)
         if (currentTime >= licenses.bikiniExemptionExpirationTime)
             GameMessage(LicenseMessages_Expired[2])
-            BM_ExpireBikiniExemption()
+            BM_ExpireBikiniExemption(currEnforcementLoc)
         elseIf (licenses.bikiniExemptionExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[2], Math.ceiling(24 * (licenses.bikiniExemptionExpirationTime - currentTime)))
         endIf
@@ -1287,7 +1309,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.clothingLicenseExpirationTime >= 0)
         if (currentTime >= licenses.clothingLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[3])
-            BM_ExpireClothingLicense()
+            BM_ExpireClothingLicense(currEnforcementLoc)
         elseIf (licenses.clothingLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[3], Math.ceiling(24 * (licenses.clothingLicenseExpirationTime - currentTime)))
         endIf
@@ -1295,7 +1317,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.magicLicenseExpirationTime >= 0)
         if (currentTime >= licenses.magicLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[4])
-            BM_ExpireMagicLicense()
+            BM_ExpireMagicLicense(currEnforcementLoc)
         elseIf (licenses.magicLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[4], Math.ceiling(24 * (licenses.magicLicenseExpirationTime - currentTime)))
         endIf
@@ -1303,7 +1325,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.weaponLicenseExpirationTime >= 0)
         if (currentTime >= licenses.weaponLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[5])
-            BM_ExpireWeaponLicense()
+            BM_ExpireWeaponLicense(currEnforcementLoc)
         elseIf (licenses.weaponLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[5], Math.ceiling(24 * (licenses.weaponLicenseExpirationTime - currentTime)))
         endIf
@@ -1311,7 +1333,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.craftingLicenseExpirationTime >= 0)
         if (currentTime >= licenses.craftingLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[6])
-            BM_ExpireCraftingLicense()
+            BM_ExpireCraftingLicense(currEnforcementLoc)
         elseIf (licenses.craftingLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[6], Math.ceiling(24 * (licenses.craftingLicenseExpirationTime - currentTime)))
         endIf
@@ -1319,7 +1341,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.travelPermitExpirationTime >= 0)
         if (currentTime >= licenses.travelPermitExpirationTime)
             GameMessage(LicenseMessages_Expired[7])
-            BM_ExpireTravelPermit()
+            BM_ExpireTravelPermit(currEnforcementLoc)
         elseIf (licenses.travelPermitExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[7], Math.ceiling(24 * (licenses.travelPermitExpirationTime - currentTime)))
         endIf
@@ -1327,7 +1349,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.collarExemptionExpirationTime >= 0)
         if (currentTime >= licenses.collarExemptionExpirationTime)
             GameMessage(LicenseMessages_Expired[8])
-            BM_ExpireCollarExemption()
+            BM_ExpireCollarExemption(currEnforcementLoc)
         elseIf (licenses.collarExemptionExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[8], Math.ceiling(24 * (licenses.collarExemptionExpirationTime - currentTime)))
         endIf
@@ -1335,7 +1357,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.insuranceExpirationTime >= 0)
         if (currentTime >= licenses.insuranceExpirationTime)
             GameMessage(LicenseMessages_Expired[9])
-            BM_ExpireLifeInsurance()
+            BM_ExpireLifeInsurance(currEnforcementLoc)
         elseIf (licenses.insuranceExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[9], Math.ceiling(24 * (licenses.insuranceExpirationTime - currentTime)))
         endIf
@@ -1343,7 +1365,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.curfewExemptionExpirationTime >= 0)
         if (currentTime >= licenses.curfewExemptionExpirationTime)
             GameMessage(LicenseMessages_Expired[10])
-            BM_ExpireCurfewExemption()
+            BM_ExpireCurfewExemption(currEnforcementLoc)
         elseIf (licenses.curfewExemptionExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[10], Math.ceiling(24 * (licenses.curfewExemptionExpirationTime - currentTime)))
         endIf
@@ -1351,7 +1373,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.tradingLicenseExpirationTime >= 0)
         if (currentTime >= licenses.tradingLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[11])
-            BM_ExpireTradingLicense()
+            BM_ExpireTradingLicense(currEnforcementLoc)
         elseIf (licenses.tradingLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[11], Math.ceiling(24 * (licenses.tradingLicenseExpirationTime - currentTime)))
         endIf
@@ -1359,7 +1381,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.whoreLicenseExpirationTime >= 0)
         if (currentTime >= licenses.whoreLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[12])
-            BM_ExpireWhoreLicense()
+            BM_ExpireWhoreLicense(currEnforcementLoc)
         elseIf (licenses.whoreLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[12], Math.ceiling(24 * (licenses.whoreLicenseExpirationTime - currentTime)))
         endIf
@@ -1714,6 +1736,16 @@ Function insuranceRateDegradation(float timeElapsed)
     if licenses.insuranceMisbehaviourMultiplier < 1.0
         licenses.insuranceMisbehaviourMultiplier = 1.0
     endIf
+EndFunction
+; ------------------------------
+
+; ---------- Uncategorized ----------
+Function StoreExpirationTime(Float value, Float[] expirationArray, Form[] locForms)
+    int i = locForms.Length
+    while i
+        i -= 1
+        expirationArray[BM_Holds.Find(locForms[i])] = value
+    endWhile
 EndFunction
 ; ------------------------------
 
