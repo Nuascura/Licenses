@@ -18,28 +18,37 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
     RegisterEvents()
 
     TemplateBridge.GoToState("LicenseBridge_" + TargetInteger)
+
     If TemplateBridge.IsLicenseActive()
-        StartLicense(false)
+        StartLicense()
     ElseIf !bmlmcm.LicenseTerritories
         EndLicense()
     EndIf
 EndEvent
 
 State InventoryInactive
+    Event OnBeginState()
+        If bmlUtility.enforcementLocIndex != -1
+            TemplateBridge.PushStatusUpdate(false, TargetInteger)
+        EndIf
+    EndEvent
     Event OnItemAdded(Form item, int count, ObjectReference itemRef, ObjectReference sourceContainer)
         Utility.Wait(0.1)
         if TargetActor.GetItemCount(TargetBook)
-            TemplateBridge.PushStatusUpdate(true, TargetInteger)
             GoToState("InventoryActive")
         endIf
     EndEvent
 EndState
 
 State InventoryActive
+    Event OnBeginState()
+        If bmlUtility.enforcementLocIndex != -1
+            TemplateBridge.PushStatusUpdate(true, TargetInteger)
+        EndIf
+    EndEvent
     Event OnItemRemoved(Form item, int count, ObjectReference itemRef, ObjectReference sourceContainer)
         Utility.Wait(0.1)
         if TargetActor.GetItemCount(TargetBook) < 1
-            TemplateBridge.PushStatusUpdate(false, TargetInteger)
             GoToState("InventoryInactive")
         endIf
     EndEvent
@@ -59,7 +68,7 @@ EndEvent
 
 ; ------------------------------
 
-Function StartLicense(Bool abAddItem = True)
+Function StartLicense()
     if TargetActor.getItemCount(TargetBook) == 0
         GoToState("InventoryInactive")
     else
@@ -68,8 +77,8 @@ Function StartLicense(Bool abAddItem = True)
 EndFunction
 
 Function EndLicense()
-    SendCustomEvent_SingleInt("BM-LPO_LicenseExpired", TargetInteger)
     GoToState("")
+    SendCustomEvent_SingleInt("BM-LPO_LicenseExpired", TargetInteger)
     TargetHolds.RemoveAddedForm(bmlUtility.enforcementLoc)
 EndFunction
 

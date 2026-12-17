@@ -742,6 +742,10 @@ EndFunction
 
 ; ---------- License Purchase Functions ----------
 Function BM_PurchaseArmorLicense(bool pay = true, bool lifetime = false, Form[] locForms)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(0)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(0), 1)
+    endIf
+    
     if lifetime
         licenses.armorLicenseExpirationTime = -2
         if pay
@@ -752,9 +756,6 @@ Function BM_PurchaseArmorLicense(bool pay = true, bool lifetime = false, Form[] 
         if pay
             PlayerActorRef.removeItem(Gold001, LicenseCosts[0].GetValue() as int)
         endIf
-    endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(0)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(0), 1)
     endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.armorLicenseExpirationTime, licenses.armorLicenseExpirationTimeArr, locForms)
@@ -767,6 +768,10 @@ Function BM_PurchaseArmorLicense(bool pay = true, bool lifetime = false, Form[] 
 EndFunction
 
 Function BM_PurchaseBikiniLicense(bool pay = true, bool lifetime = false, Form[] locForms)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(1)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(1), 1)
+    endIf
+
     if lifetime
         licenses.bikiniLicenseExpirationTime = -2
         if pay
@@ -777,9 +782,6 @@ Function BM_PurchaseBikiniLicense(bool pay = true, bool lifetime = false, Form[]
         if pay
             PlayerActorRef.removeItem(Gold001, LicenseCosts[1].GetValue() as int)
         endIf
-    endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(1)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(1), 1)
     endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.bikiniLicenseExpirationTime, licenses.bikiniLicenseExpirationTimeArr, locForms)
@@ -792,6 +794,10 @@ Function BM_PurchaseBikiniLicense(bool pay = true, bool lifetime = false, Form[]
 EndFunction
 
 Function BM_PurchaseBikiniExemption(bool pay = true, bool lifetime = false, Form[] locForms)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(2)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(2), 1)
+    endIf
+
     if lifetime
         licenses.bikiniExemptionExpirationTime = -2
         if pay
@@ -802,9 +808,6 @@ Function BM_PurchaseBikiniExemption(bool pay = true, bool lifetime = false, Form
         if pay
             PlayerActorRef.removeItem(Gold001, LicenseCosts[2].GetValue() as int)
         endIf
-    endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(2)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(2), 1)
     endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.bikiniExemptionExpirationTime, licenses.bikiniExemptionExpirationTimeArr, locForms)
@@ -817,6 +820,10 @@ Function BM_PurchaseBikiniExemption(bool pay = true, bool lifetime = false, Form
 EndFunction
 
 Function BM_PurchaseClothingLicense(bool pay = true, bool lifetime = false, Form[] locForms)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(3)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(3), 1)
+    endIf
+
     if lifetime
         licenses.clothingLicenseExpirationTime = -2
         if pay
@@ -827,9 +834,6 @@ Function BM_PurchaseClothingLicense(bool pay = true, bool lifetime = false, Form
         if pay
             PlayerActorRef.removeItem(Gold001, LicenseCosts[3].GetValue() as int)
         endIf
-    endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(3)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(3), 1)
     endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.clothingLicenseExpirationTime, licenses.clothingLicenseExpirationTimeArr, locForms)
@@ -842,6 +846,10 @@ Function BM_PurchaseClothingLicense(bool pay = true, bool lifetime = false, Form
 EndFunction
 
 Function BM_PurchaseMagicLicense(bool pay = true, bool lifetime = false, Form[] locForms)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(4)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(4), 1)
+    endIf
+
     if lifetime
         licenses.magicLicenseExpirationTime = -2
         if pay
@@ -852,9 +860,6 @@ Function BM_PurchaseMagicLicense(bool pay = true, bool lifetime = false, Form[] 
         if pay
             PlayerActorRef.removeItem(Gold001, LicenseCosts[4].GetValue() as int)
         endIf
-    endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(4)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(4), 1)
     endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.magicLicenseExpirationTime, licenses.magicLicenseExpirationTimeArr, locForms)
@@ -871,6 +876,10 @@ Function BM_PurchaseMagicLicense(bool pay = true, bool lifetime = false, Form[] 
 EndFunction
 
 Function BM_PurchaseWeaponLicense(bool pay = true, bool lifetime = false, Form[] locForms)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(5)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(5), 1)
+    endIf
+
     if lifetime
         licenses.weaponLicenseExpirationTime = -2
         if pay
@@ -881,9 +890,6 @@ Function BM_PurchaseWeaponLicense(bool pay = true, bool lifetime = false, Form[]
         if pay
             PlayerActorRef.removeItem(Gold001, LicenseCosts[5].GetValue() as int)
         endIf
-    endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(5)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(5), 1)
     endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.weaponLicenseExpirationTime, licenses.weaponLicenseExpirationTimeArr, locForms)
@@ -896,7 +902,9 @@ Function BM_PurchaseWeaponLicense(bool pay = true, bool lifetime = false, Form[]
 Endfunction
 
 Function BM_PurchaseCraftingLicense(bool pay = true, bool lifetime = false, Form[] locForms)
-    locForms = GetFormArrayValidated(locForms, enforcementLoc)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(6)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(6), 1)
+    endIf
 
     if lifetime
         licenses.craftingLicenseExpirationTime = -2
@@ -909,9 +917,6 @@ Function BM_PurchaseCraftingLicense(bool pay = true, bool lifetime = false, Form
             PlayerActorRef.removeItem(Gold001, LicenseCosts[6].GetValue() as int)
         endIf
     endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(6)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(6), 1)
-    endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.craftingLicenseExpirationTime, licenses.craftingLicenseExpirationTimeArr, locForms)
     endIf
@@ -923,6 +928,10 @@ Function BM_PurchaseCraftingLicense(bool pay = true, bool lifetime = false, Form
 EndFunction
 
 Function BM_PurchaseTravelPermit(bool pay = true, bool lifetime = false, Form[] locForms)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(7)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(7), 1)
+    endIf
+
     if lifetime
         licenses.travelPermitExpirationTime = -2
         if pay
@@ -933,9 +942,6 @@ Function BM_PurchaseTravelPermit(bool pay = true, bool lifetime = false, Form[] 
         if pay
             PlayerActorRef.removeItem(Gold001, LicenseCosts[7].GetValue() as int)
         endIf
-    endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(7)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(7), 1)
     endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.travelPermitExpirationTime, licenses.travelPermitExpirationTimeArr, locForms)
@@ -950,6 +956,10 @@ Function BM_PurchaseTravelPermit(bool pay = true, bool lifetime = false, Form[] 
 EndFunction
 
 Function BM_PurchaseCollarExemption(bool pay = true, bool lifetime = false, Form[] locForms)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(8)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(8), 1)
+    endIf
+
     if lifetime
         licenses.collarExemptionExpirationTime = -2
         if pay
@@ -960,9 +970,6 @@ Function BM_PurchaseCollarExemption(bool pay = true, bool lifetime = false, Form
         if pay
             PlayerActorRef.removeItem(Gold001, LicenseCosts[8].GetValue() as int)
         endIf
-    endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(8)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(8), 1)
     endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.collarExemptionExpirationTime, licenses.collarExemptionExpirationTimeArr, locForms)
@@ -977,6 +984,10 @@ Function BM_PurchaseCollarExemption(bool pay = true, bool lifetime = false, Form
 EndFunction
 
 Function BM_PurchaseLifeInsurance(bool pay = true, bool lifetime = false, Form[] locForms)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(9)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(9), 1)
+    endIf
+
     if lifetime
         licenses.insuranceExpirationTime = -2
         if pay
@@ -987,9 +998,6 @@ Function BM_PurchaseLifeInsurance(bool pay = true, bool lifetime = false, Form[]
         if pay
             PlayerActorRef.removeItem(Gold001, LicenseCosts[9].GetValue() as int)
         endIf
-    endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(9)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(9), 1)
     endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.insuranceExpirationTime, licenses.insuranceExpirationTimeArr, locForms)
@@ -1006,6 +1014,10 @@ Function BM_PurchaseLifeInsurance(bool pay = true, bool lifetime = false, Form[]
 EndFunction
 
 Function BM_PurchaseCurfewExemption(bool pay = true, bool lifetime = false, Form[] locForms)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(10)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(10), 1)
+    endIf
+
     if lifetime
         licenses.curfewExemptionExpirationTime = -2
         if pay
@@ -1016,9 +1028,6 @@ Function BM_PurchaseCurfewExemption(bool pay = true, bool lifetime = false, Form
         if pay
             PlayerActorRef.removeItem(Gold001, LicenseCosts[10].GetValue() as int)
         endIf
-    endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(10)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(10), 1)
     endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.curfewExemptionExpirationTime, licenses.curfewExemptionExpirationTimeArr, locForms)
@@ -1031,6 +1040,10 @@ Function BM_PurchaseCurfewExemption(bool pay = true, bool lifetime = false, Form
 EndFunction
 
 Function BM_PurchaseTradingLicense(bool pay = true, bool lifetime = false, Form[] locForms)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(11)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(11), 1)
+    endIf
+
     if lifetime
         licenses.tradingLicenseExpirationTime = -2
         if pay
@@ -1041,9 +1054,6 @@ Function BM_PurchaseTradingLicense(bool pay = true, bool lifetime = false, Form[
         if pay
             PlayerActorRef.removeItem(Gold001, LicenseCosts[11].GetValue() as int)
         endIf
-    endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(11)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(11), 1)
     endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.tradingLicenseExpirationTime, licenses.tradingLicenseExpirationTimeArr, locForms)
@@ -1056,6 +1066,10 @@ Function BM_PurchaseTradingLicense(bool pay = true, bool lifetime = false, Form[
 EndFunction
 
 Function BM_PurchaseWhoreLicense(bool pay = true, bool lifetime = false, Form[] locForms)
+    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(12)) == 0
+        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(12), 1)
+    endIf
+
     if lifetime
         licenses.whoreLicenseExpirationTime = -2
         if pay
@@ -1066,9 +1080,6 @@ Function BM_PurchaseWhoreLicense(bool pay = true, bool lifetime = false, Form[] 
         if pay
             PlayerActorRef.removeItem(Gold001, LicenseCosts[12].GetValue() as int)
         endIf
-    endIf
-    if PlayerActorRef.getItemCount(BM_LicenseBooks.GetAt(12)) == 0
-        PlayerActorRef.addItem(BM_LicenseBooks.GetAt(12), 1)
     endIf
     if locForms.Length > 1
         StoreExpirationTime(licenses.whoreLicenseExpirationTime, licenses.whoreLicenseExpirationTimeArr, locForms)

@@ -3,6 +3,7 @@ Scriptname BM_ME_HostLicenseTemplateBridge extends activemagiceffect
 import BM_API
 
 BM_Licenses Property licenses Auto
+BM_Licenses_MCM Property bmlmcm auto
 BM_Licenses_Utility Property bmlUtility Auto
 
 Function InventoryStateChange(Bool heldState)
@@ -33,7 +34,7 @@ State LicenseBridge_0
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.armorLicenseExpirationTime != -1.0) || licenses.hasArmorLicense
+        return bmlmcm.isArmorLicenseFeatureEnabled && ((licenses.armorLicenseExpirationTime != -1.0) || licenses.hasArmorLicense)
     EndFunction
 EndState
 State LicenseBridge_1
@@ -43,7 +44,7 @@ State LicenseBridge_1
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.bikiniLicenseExpirationTime != -1.0) || licenses.hasBikiniLicense
+        return (bmlmcm.isBikiniLicenseFeatureEnabled == 1) && ((licenses.bikiniLicenseExpirationTime != -1.0) || licenses.hasBikiniLicense)
     EndFunction
 EndState
 State LicenseBridge_2
@@ -53,7 +54,7 @@ State LicenseBridge_2
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.bikiniExemptionExpirationTime != -1.0) || licenses.hasBikiniExemption
+        return (bmlmcm.isBikiniLicenseFeatureEnabled == 2) && ((licenses.bikiniExemptionExpirationTime != -1.0) || licenses.hasBikiniExemption)
     EndFunction
 EndState
 State LicenseBridge_3
@@ -63,7 +64,7 @@ State LicenseBridge_3
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.clothingLicenseExpirationTime != -1.0) || licenses.hasClothingLicense
+        return bmlmcm.isClothingLicenseFeatureEnabled && ((licenses.clothingLicenseExpirationTime != -1.0) || licenses.hasClothingLicense)
     EndFunction
 EndState
 State LicenseBridge_4
@@ -73,7 +74,7 @@ State LicenseBridge_4
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.magicLicenseExpirationTime != -1.0) || licenses.hasMagicLicense
+        return bmlmcm.isMagicLicenseFeatureEnabled && ((licenses.magicLicenseExpirationTime != -1.0) || licenses.hasMagicLicense)
     EndFunction
 EndState
 State LicenseBridge_5
@@ -83,7 +84,7 @@ State LicenseBridge_5
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.weaponLicenseExpirationTime != -1.0) || licenses.hasWeaponLicense
+        return bmlmcm.isWeaponLicenseFeatureEnabled && ((licenses.weaponLicenseExpirationTime != -1.0) || licenses.hasWeaponLicense)
     EndFunction
 EndState
 State LicenseBridge_6
@@ -93,7 +94,7 @@ State LicenseBridge_6
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.craftingLicenseExpirationTime != -1.0) || licenses.hasCraftingLicense
+        return bmlmcm.isCraftingLicenseFeatureEnabled && ((licenses.craftingLicenseExpirationTime != -1.0) || licenses.hasCraftingLicense)
     EndFunction
 EndState
 State LicenseBridge_7
@@ -103,7 +104,7 @@ State LicenseBridge_7
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.travelPermitExpirationTime != -1.0) || licenses.hasTravelPermit
+        return bmlmcm.isTravelPermitFeatureEnabled && ((licenses.travelPermitExpirationTime != -1.0) || licenses.hasTravelPermit)
     EndFunction
 EndState
 State LicenseBridge_8
@@ -113,7 +114,7 @@ State LicenseBridge_8
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.collarExemptionExpirationTime != -1.0) || licenses.hasCollarExemption
+        return bmlmcm.isCollarExemptionFeatureEnabled && ((licenses.collarExemptionExpirationTime != -1.0) || licenses.hasCollarExemption)
     EndFunction
 EndState
 State LicenseBridge_9
@@ -123,7 +124,7 @@ State LicenseBridge_9
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.insuranceExpirationTime != -1.0) || licenses.hasInsurance
+        return bmlmcm.isInsuranceFeatureEnabled && ((licenses.insuranceExpirationTime != -1.0) || licenses.hasInsurance)
     EndFunction
 EndState
 State LicenseBridge_10
@@ -133,7 +134,7 @@ State LicenseBridge_10
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.curfewExemptionExpirationTime != -1.0) || licenses.hasCurfewExemption
+        return bmlmcm.isCurfewExemptionFeatureEnabled && ((licenses.curfewExemptionExpirationTime != -1.0) || licenses.hasCurfewExemption)
     EndFunction
 EndState
 State LicenseBridge_11
@@ -143,7 +144,7 @@ State LicenseBridge_11
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.tradingLicenseExpirationTime != -1.0) || licenses.hasTradingLicense
+        return bmlmcm.isTradingLicenseFeatureEnabled && ((licenses.tradingLicenseExpirationTime != -1.0) || licenses.hasTradingLicense)
     EndFunction
 EndState
 State LicenseBridge_12
@@ -153,6 +154,6 @@ State LicenseBridge_12
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
-        return (licenses.whoreLicenseExpirationTime != -1.0) || licenses.hasWhoreLicense
+        return bmlmcm.isWhoreLicenseFeatureEnabled && ((licenses.whoreLicenseExpirationTime != -1.0) || licenses.hasWhoreLicense)
     EndFunction
 EndState
