@@ -1,3 +1,23 @@
+1.27.1
+Primary
+- feat: Always allow global Travel permissions.
+- fix: Shout Attack doesn't trigger Magic Violation.
+- fix: Duplicate savedloc storage.
+- refactor: Improve array validation estimate.
+- refactor: Store multiple expiration timers.
+- refactor: Check SlaveTatsNG dll for dependency.
+- refactor: Improve generic function name DD.
+- refactor: Optimize Travel Violation check.
+- refactor: Improve location storage responsiveness.
+- refactor: Set SavedLoc on mod start.
+- refactor: Store multiple expiration timers.
+- refactor: Improve array validation estimate.
+- chore: fomod: fill placeholder localization files.
+- chore: Update Dialogue Patch.
+- chore: Update localization.
+
+
+
 1.27.0
 Primary
 - Add: Hold-based Licenses.
