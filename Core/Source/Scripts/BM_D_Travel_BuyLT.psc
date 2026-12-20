@@ -6,10 +6,10 @@ Scriptname BM_D_Travel_BuyLT Extends TopicInfo Hidden
 Function Fragment_3(ObjectReference akSpeakerRef)
 Actor akSpeaker = akSpeakerRef as Actor
 ;BEGIN CODE
-If bmlmcm.LicenseTerritories
-    bmlUtility.BM_PurchaseTravelPermit(lifetime = true, locForms = licenses.LicenseEnforcementLocs[7].toArray())
+If bmlmcm.TerritorialBasis[7]
+    bmlUtility.BM_PurchaseTravelPermit(BM_API.GetFormAsArray(bmlUtility.enforcementLoc), lifetime = true)
 Else
-    bmlUtility.BM_PurchaseTravelPermit(lifetime = true, locForms = BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
+    bmlUtility.BM_PurchaseTravelPermit(licenses.LicenseEnforcementLocs[7].toArray(), lifetime = true)
 EndIf
 ;END CODE
 EndFunction

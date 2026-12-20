@@ -6,10 +6,10 @@ Scriptname BM_D_Travel_Buy_Kinky Extends TopicInfo Hidden
 Function Fragment_0(ObjectReference akSpeakerRef)
 Actor akSpeaker = akSpeakerRef as Actor
 ;BEGIN CODE
-If bmlmcm.LicenseTerritories
-    bmlUtility.BM_PurchaseTravelPermit(locForms = licenses.LicenseEnforcementLocs[7].toArray())
+If bmlmcm.TerritorialBasis[7]
+    bmlUtility.BM_PurchaseTravelPermit(BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
 Else
-    bmlUtility.BM_PurchaseTravelPermit(locForms = BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
+    bmlUtility.BM_PurchaseTravelPermit(licenses.LicenseEnforcementLocs[7].toArray())
 EndIf
 ;END CODE
 EndFunction

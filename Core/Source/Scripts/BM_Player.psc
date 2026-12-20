@@ -2,6 +2,7 @@ Scriptname BM_Player extends ReferenceAlias
 
 import UI
 import PO3_Events_Alias
+import BM_API
 
 BM_Licenses Property licenses auto
 BM_Licenses_Utility Property bmlUtility Auto
@@ -61,19 +62,16 @@ Event OnKeyDown(Int KeyCode)
 	UnregisterForAllKeys()
 	If KeyCode == bmlmcm.LicenseStatusKey
 		String WriteOut
-        WriteOut = WriteOut + WriteFeatureState("Armor License", bmlmcm.isArmorLicenseFeatureEnabled == 1, licenses.armorLicenseExpirationTime, licenses.armorLicenseCooldownTime)
-        WriteOut = WriteOut + WriteFeatureState("Bikini License", bmlmcm.isBikiniLicenseFeatureEnabled == 1, licenses.bikiniLicenseExpirationTime, licenses.bikiniLicenseCooldownTime)
-        WriteOut = WriteOut + WriteFeatureState("Bikini Exemption", bmlmcm.isBikiniLicenseFeatureEnabled == 2, licenses.bikiniExemptionExpirationTime, licenses.bikiniExemptionCooldownTime)
-        WriteOut = WriteOut + WriteFeatureState("Clothing License", bmlmcm.isClothingLicenseFeatureEnabled == 1, licenses.clothingLicenseExpirationTime, licenses.clothingLicenseCooldownTime)
-        WriteOut = WriteOut + WriteFeatureState("Magic License", bmlmcm.isMagicLicenseFeatureEnabled == 1, licenses.magicLicenseExpirationTime, licenses.magicLicenseCooldownTime)
-        WriteOut = WriteOut + WriteFeatureState("Weapon License", bmlmcm.isWeaponLicenseFeatureEnabled == 1, licenses.weaponLicenseExpirationTime, licenses.weaponLicenseCooldownTime)
-        WriteOut = WriteOut + WriteFeatureState("Crafting License", bmlmcm.isCraftingLicenseFeatureEnabled == 1, licenses.craftingLicenseExpirationTime, licenses.craftingLicenseCooldownTime)
-        WriteOut = WriteOut + WriteFeatureState("Trading License", bmlmcm.isTradingLicenseFeatureEnabled == 1, licenses.tradingLicenseExpirationTime, licenses.tradingLicenseCooldownTime)
-        WriteOut = WriteOut + WriteFeatureState("Curfew Exemption", bmlmcm.isCurfewExemptionFeatureEnabled == 1, licenses.curfewExemptionExpirationTime, licenses.curfewExemptionCooldownTime)
-        WriteOut = WriteOut + WriteFeatureState("Travel Permit", bmlmcm.isTravelPermitFeatureEnabled == 1, licenses.travelPermitExpirationTime, licenses.travelPermitCooldownTime)
-        WriteOut = WriteOut + WriteFeatureState("Life Insurance", bmlmcm.isInsuranceFeatureEnabled == 1, licenses.insuranceExpirationTime, licenses.insuranceCooldownTime)
-        WriteOut = WriteOut + WriteFeatureState("Whore License", bmlmcm.isWhoreLicenseFeatureEnabled == 1, licenses.whoreLicenseExpirationTime, licenses.whoreLicenseCooldownTime)
-        WriteOut = WriteOut + WriteFeatureState("Collar Exemption", bmlmcm.isCollarExemptionFeatureEnabled == 1, licenses.collarExemptionExpirationTime, licenses.collarExemptionCooldownTime)
+
+        int i = 0
+        bool[] LicenseFeatureArr = GetLicenseFeatureArr(bmlmcm)
+        float[] ExpirationTimeArr = GetExpirationTimeArr(licenses)
+        float[] CooldownTimeArr = GetCooldownTimeArr(licenses)
+        while i < bmlUtility.LicenseMID.Length
+            WriteOut = WriteOut + WriteFeatureState(bmlUtility.LicenseMID[i], LicenseFeatureArr[i], ExpirationTimeArr[i], CooldownTimeArr[i])
+            i += 1
+        endWhile
+        
         If !WriteOut
             WriteOut = "You have no active license cycles in this area."
         Else

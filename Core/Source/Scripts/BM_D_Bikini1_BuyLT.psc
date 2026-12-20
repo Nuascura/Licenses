@@ -6,7 +6,11 @@ Scriptname BM_D_Bikini1_BuyLT Extends TopicInfo Hidden
 Function Fragment_0(ObjectReference akSpeakerRef)
 Actor akSpeaker = akSpeakerRef as Actor
 ;BEGIN CODE
-bmlUtility.BM_PurchaseBikiniLicense(lifetime = true, locForms = BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
+If bmlmcm.TerritorialBasis[1]
+    bmlUtility.BM_PurchaseBikiniLicense(BM_API.GetFormAsArray(bmlUtility.enforcementLoc), lifetime = true)
+Else
+    bmlUtility.BM_PurchaseBikiniLicense(licenses.LicenseEnforcementLocs[1].toArray(), lifetime = true)
+EndIf
 ;END CODE
 EndFunction
 ;END FRAGMENT
@@ -14,3 +18,5 @@ EndFunction
 ;END FRAGMENT CODE - Do not edit anything between this and the begin comment
 
 BM_Licenses_Utility Property bmlUtility Auto
+BM_Licenses_MCM Property bmlmcm Auto
+BM_Licenses Property licenses Auto

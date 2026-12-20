@@ -14,6 +14,8 @@ GlobalVariable Property Licenses_State auto
 
 import PapyrusUtil
 import JsonUtil
+import SPE_Form
+import BM_API
 
 ; Page 1 - General
 ; Basic Settings
@@ -21,8 +23,6 @@ bool Property isKinkyDialogueFeatureEnabled = false auto conditional
 bool Property isCheckIntervalFeatureEnabled = false auto
 float Property checkInterval = 45.0 auto
 bool Property isCheckLOSFeatureEnabled = false auto
-; Hotkeys
-int Property LicenseStatusKey = -1 auto
 ; Additional Settings
 int Property licenseSellerFaction = 1 auto conditional
 float Property LicenseEnforcerCount = 3.0 auto conditional
@@ -32,7 +32,6 @@ GlobalVariable Property BM_SellerSteward Auto
 int Property LicenseLimit = 0 auto
 float Property LicenseCooldown = 0.0 auto conditional
 bool Property LicenseRenewal = false auto conditional
-bool Property LicenseTerritories = false auto conditional
 bool Property isWaterDamageEnabled = false auto conditional
 bool Property thaneImmunityUniversal = false auto conditional
 float Property LifetimeMultiplier = 1.0 auto
@@ -120,10 +119,15 @@ int Property isCollarExemptionFeatureEnabled = 0 auto conditional
 GlobalVariable Property BM_CollarCost Auto
 GlobalVariable Property BM_CollarDuration Auto
 
-; Page 5 - Slot Filtering
-Int[] Property ArmorSlotArray Auto
+; Page 5 - Enforcement Basis
+Int[] Property TerritorialBasis Auto
+Int[] EnforcementBasisOID
 
-; Page 6 - Integrations
+; Page 6 - Slot Filtering
+Int[] Property ArmorSlotArray Auto
+Int[] SlotFilteringOID
+
+; Page 7 - Integrations
 ; Devious Devices
 bool Property equipDDOnViolation = false auto
 int Property ddEquipChance = 50 auto
@@ -142,6 +146,8 @@ bool Property Curse_Legs = true auto
 bool Property Curse_ReduceSlotUsage = false auto
 
 ; Page 7 - Auxiliary
+; Hotkeys
+int Property LicenseStatusKey = -1 auto
 ; Dependency Check
 ; Hard dependency - PapyrusExtender
 string Property PapyrusExtender_Status = "$LPO_Null" auto Hidden
@@ -191,6 +197,8 @@ bool Property ConfigWarn = true auto
 bool Property allowJailQuestNodes = true auto conditional
 float Property standardEventDelay = 2.0 auto
 GlobalVariable Property BM_WICommentChance auto
+
+; ----------------------------------------
 
 string Function GetModName()
 	return modname
@@ -283,7 +291,7 @@ Event OnConfigOpen()
 
 	SessionModified = false
 	if Licenses_State.GetValue() == 1
-		Pages = new string[8]
+		Pages = new string[9]
 		Pages[0] = "$LPO_Pages0"
 		Pages[1] = "$LPO_Pages1"
 		Pages[2] = "$LPO_Pages2"
@@ -292,6 +300,7 @@ Event OnConfigOpen()
 		Pages[5] = "$LPO_Pages5"
 		Pages[6] = "$LPO_Pages6"
 		Pages[7] = "$LPO_Pages7"
+		Pages[8] = "$LPO_Pages8"
 	else
 		Pages = new string[1]
 		Pages[0] = "$LPO_Pages0"
@@ -341,6 +350,8 @@ Event OnPageReset(string page)
 		ShowPage6()
 	elseIf (page == "$LPO_Pages7")
 		ShowPage7()
+	elseIf (page == "$LPO_Pages8")
+		ShowPage8()
     endIf
 EndEvent
 
@@ -385,19 +396,17 @@ Function ShowPageSplash()
 	AddHeaderOption("$LPO_LicenseStatuses")
 	AddTextOption("$LPO_Territory", GetCurrentTerritoryString())
 	Int iSplashFlag 
-	iSplashFlag += AddFeatureState("$LPO_ArmorLicense", 0, isArmorLicenseFeatureEnabled == 1, licenses.hasArmorLicense, licenses.armorLicenseExpirationTime, licenses.armorLicenseCooldownTime)
-	iSplashFlag += AddFeatureState("$LPO_BikiniLicense", 1, isBikiniLicenseFeatureEnabled == 1, licenses.hasBikiniLicense, licenses.bikiniLicenseExpirationTime, licenses.bikiniLicenseCooldownTime)
-	iSplashFlag += AddFeatureState("$LPO_BikiniExemption", 2, isBikiniLicenseFeatureEnabled == 2, licenses.hasBikiniExemption, licenses.bikiniExemptionExpirationTime, licenses.bikiniExemptionCooldownTime)
-	iSplashFlag += AddFeatureState("$LPO_ClothingLicense", 3, isClothingLicenseFeatureEnabled == 1, licenses.hasClothingLicense, licenses.clothingLicenseExpirationTime, licenses.clothingLicenseCooldownTime)
-	iSplashFlag += AddFeatureState("$LPO_MagicLicense", 4, isMagicLicenseFeatureEnabled == 1, licenses.hasMagicLicense, licenses.magicLicenseExpirationTime, licenses.magicLicenseCooldownTime)
-	iSplashFlag += AddFeatureState("$LPO_WeaponLicense", 5, isWeaponLicenseFeatureEnabled == 1, licenses.hasWeaponLicense, licenses.weaponLicenseExpirationTime, licenses.weaponLicenseCooldownTime)
-	iSplashFlag += AddFeatureState("$LPO_CraftingLicense", 6, isCraftingLicenseFeatureEnabled == 1, licenses.hasCraftingLicense, licenses.craftingLicenseExpirationTime, licenses.craftingLicenseCooldownTime)
-	iSplashFlag += AddFeatureState("$LPO_TradingLicense", 11, isTradingLicenseFeatureEnabled == 1, licenses.hasTradingLicense, licenses.tradingLicenseExpirationTime, licenses.tradingLicenseCooldownTime)
-	iSplashFlag += AddFeatureState("$LPO_CurfewExemption", 10, isCurfewExemptionFeatureEnabled == 1, licenses.hasCurfewExemption, licenses.curfewExemptionExpirationTime, licenses.curfewExemptionCooldownTime)
-	iSplashFlag += AddFeatureState("$LPO_TravelPermit", 7, isTravelPermitFeatureEnabled == 1, licenses.hasTravelPermit, licenses.travelPermitExpirationTime, licenses.travelPermitCooldownTime)
-	iSplashFlag += AddFeatureState("$LPO_Insurance", 9, isInsuranceFeatureEnabled == 1, licenses.hasInsurance, licenses.insuranceExpirationTime, licenses.insuranceCooldownTime)
-	iSplashFlag += AddFeatureState("$LPO_WhoreLicense", 12, isWhoreLicenseFeatureEnabled == 1, licenses.hasWhoreLicense, licenses.whoreLicenseExpirationTime, licenses.whoreLicenseCooldownTime)
-	iSplashFlag += AddFeatureState("$LPO_CollarExemption", 8, isCollarExemptionFeatureEnabled == 1, licenses.hasCollarExemption, licenses.collarExemptionExpirationTime, licenses.collarExemptionCooldownTime)
+
+	int i = 0
+	bool[] LicenseFeatureArr = GetLicenseFeatureArr(self)
+	bool[] hasLicenseArr = GetHasLicenseArr(licenses)
+	float[] ExpirationTimeArr = GetExpirationTimeArr(licenses)
+	float[] CooldownTimeArr = GetCooldownTimeArr(licenses)
+	while i < bmlUtility.LicenseMID.Length
+		iSplashFlag += AddFeatureState(bmlUtility.LicenseMID[i], i, LicenseFeatureArr[i], hasLicenseArr[i], ExpirationTimeArr[i], CooldownTimeArr[i])
+		i += 1
+	endWhile
+
 	if iSplashFlag == 0
 		AddTextOption("$LPO_Splash_Empty", "", OPTION_FLAG_DISABLED)
 	endIf
@@ -437,9 +446,6 @@ Function ShowPage1()
 	AddToggleOptionST("isCheckLOSFeatureEnabledST", "$LPO_isCheckLOSFeatureEnabled", isCheckLOSFeatureEnabled)
 	AddSliderOptionST("BM_WICommentChanceST", "$LPO_BM_WICommentChance", BM_WICommentChance.GetValue(), "{0}%")
 	AddEmptyOption()
-	AddHeaderOption("$LPO_Hotkeys")
-	AddKeyMapOptionST("LicenseStatusKeyST", "$LPO_LicenseStatusKey", LicenseStatusKey)
-	AddEmptyOption()
 	AddHeaderOption("$LPO_AdditionalSettings")
 	AddSliderOptionST("LicenseLimitST", "$LPO_LicenseLimit", LicenseLimit, "{0}")
 	AddSliderOptionST("LicenseCooldownST", "$LPO_LicenseCooldown", LicenseCooldown, "{0} day(s)")
@@ -448,7 +454,6 @@ Function ShowPage1()
 	AddToggleOptionST("thaneImmunityUniversalST", "$LPO_thaneImmunityUniversal", thaneImmunityUniversal)
 	AddMenuOptionST("licenseSellerST", "$LPO_licenseSeller", sellerList[licenseSellerFaction])
 	AddSliderOptionST("LifetimeMultiplierST", "$LPO_LifetimeMultiplier", LifetimeMultiplier, "{1}x")
-	AddToggleOptionST("LicenseTerritoriesST", "$LPO_LicenseTerritories", LicenseTerritories)
 	AddToggleOptionST("ValidateEquipmentTradeST", "$LPO_ValidateEquipmentTrade", ValidateEquipmentTrade)
 	AddToggleOptionST("isWaterDamageEnabledST", "$LPO_isWaterDamageEnabled", isWaterDamageEnabled)
 	
@@ -568,9 +573,41 @@ Function ShowPage4()
 EndFunction
 Function ShowPage5()
 	SetCursorFillMode(LEFT_TO_RIGHT)
-	GoToState("SlotFilteringST")
+	AddHeaderOption("$LPO_GlobalBasis")
+	AddHeaderOption("$LPO_TerritorialBasis")
+
+	EnforcementBasisOID = new Int[13]
+	Int i = 0
+	While i < EnforcementBasisOID.Length
+		If TerritorialBasis[i]
+			AddEmptyOption()
+			EnforcementBasisOID[i] = AddTextOption(bmlUtility.LicenseMID[i], "")
+		Else
+			EnforcementBasisOID[i] = AddTextOption(bmlUtility.LicenseMID[i], "")
+			AddEmptyOption()
+		EndIf
+		i += 1
+	EndWhile
+	GoToState("EnforcementBasisST")
 EndFunction
 Function ShowPage6()
+	SetCursorFillMode(LEFT_TO_RIGHT)
+
+	SlotFilteringOID = new Int[32]
+	Int i = 0
+	While i < SlotFilteringOID.Length
+		SlotFilteringOID[i] = AddToggleOption("$LPO_EquipmentSlot-" + (i + 30), ArmorSlotArray[i] == (i + 30))
+		Armor OccupiedItem = licenses.PlayerActorRef.GetEquippedArmorInSlot(ArmorSlotArray[i])
+		if OccupiedItem && OccupiedItem.GetName() != ""
+			AddTextOption("$LPO_EquipmentSlotOccupiedItem_{" + OccupiedItem.GetName() + "}", "", OPTION_FLAG_DISABLED)
+		else
+			AddEmptyOption()
+		endIf
+		i += 1
+	EndWhile
+	GoToState("SlotFilteringST")
+EndFunction
+Function ShowPage7()
 	SetCursorFillMode(TOP_TO_BOTTOM)
 	if !DeviousDevices_State && !SlaveTats_State
 		AddTextOption("$LPO_Integrations_Empty", "", OPTION_FLAG_DISABLED)
@@ -598,7 +635,7 @@ Function ShowPage6()
 		AddToggleOptionST("Curse_ReduceSlotUsageST", "$LPO_Curse_ReduceSlotUsage", Curse_ReduceSlotUsage, (!ShowCurseTattoos) as int)
 	endIf
 EndFunction
-Function ShowPage7()
+Function ShowPage8()
 	SetCursorFillMode(TOP_TO_BOTTOM)
 	AddHeaderOption("$LPO_DebugFunctions")
 	AddTextOptionST("RefreshFeaturesST", "$LPO_RefreshFeatures", "")
@@ -607,6 +644,9 @@ Function ShowPage7()
 		AddTextOptionST("RefreshTattoosST", "$LPO_RefreshTattoos", "")
 	endIf
 	AddTextOptionST("ResetMenuST", "$LPO_ResetMenu", "")
+	AddEmptyOption()
+	AddHeaderOption("$LPO_Hotkeys")
+	AddKeyMapOptionST("LicenseStatusKeyST", "$LPO_LicenseStatusKey", LicenseStatusKey)
 	AddEmptyOption()
 	AddHeaderOption("$LPO_AdvancedSettings")
 	AddToggleOptionST("GameMessageST", "$LPO_GameMessage", GameMessage)
@@ -649,22 +689,21 @@ Function ShowPage7()
 	endIf
 EndFunction
 
-Int[] SlotFilteringOID
-state SlotFilteringST
-	Event OnBeginState()
-		SlotFilteringOID = new Int[32]
-		Int i = 0
-		While i < SlotFilteringOID.Length
-			SlotFilteringOID[i] = AddToggleOption("$LPO_EquipmentSlot-" + (i + 30), ArmorSlotArray[i] == (i + 30))
-			Armor OccupiedItem = licenses.PlayerActorRef.GetEquippedArmorInSlot(ArmorSlotArray[i])
-			if OccupiedItem && OccupiedItem.GetName() != ""
-				AddTextOption("$LPO_EquipmentSlotOccupiedItem_{" + OccupiedItem.GetName() + "}", "", OPTION_FLAG_DISABLED)
-			else
-				AddEmptyOption()
-			endIf
-			i += 1
-		EndWhile
+state EnforcementBasisST
+	Event OnOptionSelect(Int OptionID)
+		Int i = EnforcementBasisOID.Find(OptionID)
+		TerritorialBasis[i] = (!(TerritorialBasis[i] as Bool)) as Int
+		ForcePageReset()
 	EndEvent
+	Event OnOptionHighlight(Int OptionID)
+		Int i = EnforcementBasisOID.Find(OptionID)
+		if i != -1
+			SetInfoText("$LPO_EnforcementBasisHighlight")
+		endIf
+	EndEvent
+endState
+
+state SlotFilteringST
 	Event OnOptionSelect(Int OptionID)
 		Int i = SlotFilteringOID.Find(OptionID)
 		if ArmorSlotArray[i]
@@ -687,10 +726,9 @@ state SlotFilteringST
 		Int i = SlotFilteringOID.Find(OptionID)
 		if i != -1
 			Armor OccupiedItem = licenses.PlayerActorRef.GetEquippedArmorInSlot(ArmorSlotArray[i])
-			if OccupiedItem && OccupiedItem.GetName() != "" && OccupiedItem.GetNthKeyword(0)
-				SetInfoText("$LPO_EquipmentSlotHighlight_{" + OccupiedItem.GetKeywords().Length + "}")
-			else
-				SetInfoText("$LPO_EquipmentSlotHighlight")
+			if OccupiedItem && OccupiedItem.GetName() != ""
+				SetInfoText("$LPO_EquipmentSlotHighlight_{" + (FormHasKeywords(OccupiedItem, licenses.KeywordConfiscation, false) \
+				|| FormHasKeywords(OccupiedItem, licenses.KeywordConfiscationEnch, false)) + "}")
 			endIf
 		endIf
 	EndEvent
@@ -1144,18 +1182,6 @@ state LicenseRenewalST
 	endEvent
 	event OnHighlightST()
 		SetInfoText("$LPO_LicenseRenewalHighlight")
-	endEvent
-endState
-
-state LicenseTerritoriesST
-	event OnSelectST()
-		LicenseTerritories = !LicenseTerritories
-		reallocateLocs()
-		SessionModified = True
-		SetToggleOptionValueST(LicenseTerritories)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_LicenseTerritoriesHighlight")
 	endEvent
 endState
 
@@ -2283,59 +2309,6 @@ String Function GetBoolString(Bool varb, String id = "")
 	endIf
 EndFunction
 
-Function reallocateLocs()
-	bmlUtility.refreshEnforcementLoc()
-
-	Location GlobalLoc = bmlUtility.BM_Holds.GetAt(0) as Location
-	if LicenseTerritories
-		int i = licenses.LicenseLocs.Length
-		while i
-			i -= 1
-			licenses.LicenseLocs[i].RemoveAddedForm(GlobalLoc)
-		endWhile
-	else
-		if licenses.armorLicenseExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[0].AddForm(GlobalLoc)
-		endIf
-		if licenses.bikiniLicenseExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[1].AddForm(GlobalLoc)
-		endIf
-		if licenses.bikiniExemptionExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[2].AddForm(GlobalLoc)
-		endIf
-		if licenses.clothingLicenseExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[3].AddForm(GlobalLoc)
-		endIf
-		if licenses.magicLicenseExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[4].AddForm(GlobalLoc)
-		endIf
-		if licenses.weaponLicenseExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[5].AddForm(GlobalLoc)
-		endIf
-		if licenses.craftingLicenseExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[6].AddForm(GlobalLoc)
-		endIf
-		if licenses.travelPermitExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[7].AddForm(GlobalLoc)
-		endIf
-		if licenses.collarExemptionExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[8].AddForm(GlobalLoc)
-		endIf
-		if licenses.insuranceExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[9].AddForm(GlobalLoc)
-		endIf
-		if licenses.curfewExemptionExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[10].AddForm(GlobalLoc)
-		endIf
-		if licenses.tradingLicenseExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[11].AddForm(GlobalLoc)
-		endIf
-		if licenses.whoreLicenseExpirationTimeArr[0] != -1
-			licenses.LicenseLocs[12].AddForm(GlobalLoc)
-		endIf
-	endIf
-EndFunction
-
 Function recalculateCosts(int i = -1)
 	if i == -1
 		i = bmlUtility.LicenseCostsLT.Length
@@ -2388,16 +2361,12 @@ Bool Function exportConfig()
 	SetIntValue(config, "isCheckLOSFeatureEnabled", isCheckLOSFeatureEnabled as int)
 	SetFloatValue(config, "BM_WICommentChance", BM_WICommentChance.GetValue())
 
-	; General - Hotkeys
-	SetIntValue(config, "LicenseStatusKey", LicenseStatusKey)
-
 	; General - Additional Settings
 	SetIntValue(config, "licenseSellerFaction", licenseSellerFaction)
 	SetFloatValue(config, "LicenseEnforcerCount", LicenseEnforcerCount)
 	SetIntValue(config, "LicenseLimit", LicenseLimit)
 	SetFloatValue(config, "LicenseCooldown", LicenseCooldown)
 	SetIntValue(config, "LicenseRenewal", LicenseRenewal as int)
-	SetIntValue(config, "LicenseTerritories", LicenseTerritories as int)
 	SetIntValue(config, "isWaterDamageEnabled", isWaterDamageEnabled as int)
 	SetIntValue(config, "thaneImmunityUniversal", thaneImmunityUniversal as int)
 	SetIntValue(config, "ValidateEquipmentTrade", ValidateEquipmentTrade as int)
@@ -2475,6 +2444,9 @@ Bool Function exportConfig()
 	SetFloatValue(config, "BM_CollarCost", BM_CollarCost.getValue())
 	SetFloatValue(config, "BM_CollarDuration", BM_CollarDuration.getValue())
 
+	; Enforcement Basis
+	IntListCopy(config, "TerritorialBasis", TerritorialBasis)
+
 	; Slot Filtering
 	IntListCopy(config, "ArmorSlotArray", ArmorSlotArray)
 
@@ -2493,6 +2465,9 @@ Bool Function exportConfig()
 	SetIntValue(config, "Curse_Arms", Curse_Arms as int)
 	SetIntValue(config, "Curse_Legs", Curse_Legs as int)
 	SetIntValue(config, "Curse_ReduceSlotUsage", Curse_ReduceSlotUsage as int)
+
+	; Auxiliary - Hotkeys
+	SetIntValue(config, "LicenseStatusKey", LicenseStatusKey)
 
 	; Auxiliary - Advanced Settings
 	SetIntValue(config, "GameMessage", GameMessage as int)
@@ -2548,16 +2523,12 @@ Bool Function importConfig(Bool abSilent = false)
 	isCheckLOSFeatureEnabled = GetIntValue(config, "isCheckLOSFeatureEnabled", isCheckLOSFeatureEnabled as int) as Bool
 	BM_WICommentChance.SetValue(GetFloatValue(config, "BM_WICommentChance", BM_WICommentChance.GetValue()))
 
-	; General - Hotkeys
-	LicenseStatusKey = GetIntValue(config, "LicenseStatusKey", LicenseStatusKey)
-
 	; General - Additional Settings
 	licenseSellerFaction = GetIntValue(config, "licenseSellerFaction", licenseSellerFaction)
 	LicenseEnforcerCount = GetFloatValue(config, "LicenseEnforcerCount", LicenseEnforcerCount)
 	LicenseLimit = GetIntValue(config, "LicenseLimit", LicenseLimit)
 	LicenseCooldown = GetFloatValue(config, "LicenseCooldown", LicenseCooldown)
 	LicenseRenewal = GetIntValue(config, "LicenseRenewal", LicenseRenewal as int) as Bool
-	LicenseTerritories = GetIntValue(config, "LicenseTerritories", LicenseTerritories as int) as Bool
 	isWaterDamageEnabled = GetIntValue(config, "isWaterDamageEnabled", isWaterDamageEnabled as int) as Bool
 	thaneImmunityUniversal = GetIntValue(config, "thaneImmunityUniversal", thaneImmunityUniversal as int) as Bool
 	ValidateEquipmentTrade = GetIntValue(config, "ValidateEquipmentTrade", ValidateEquipmentTrade as int) as Bool
@@ -2637,8 +2608,11 @@ Bool Function importConfig(Bool abSilent = false)
 	BM_CollarCost.SetValue(GetFloatValue(config, "BM_CollarCost", BM_CollarCost.getValue()))
 	BM_CollarDuration.SetValue(GetFloatValue(config, "BM_CollarDuration", BM_CollarDuration.getValue()))
 
+	; Enforcement Basis
+	TerritorialBasis = IntListToArrayEx(config, "TerritorialBasis", TerritorialBasis)
+
 	; Slot Filtering
-	ArmorSlotArray = IntListToArray(config, "ArmorSlotArray")
+	ArmorSlotArray = IntListToArrayEx(config, "ArmorSlotArray", ArmorSlotArray)
 
 	; Integrations - Devious Devices
 	equipDDOnViolation = GetIntValue(config, "equipDDOnViolation", equipDDOnViolation as int) as Bool
@@ -2655,6 +2629,9 @@ Bool Function importConfig(Bool abSilent = false)
 	Curse_Arms = GetIntValue(config, "Curse_Arms", Curse_Arms as int) as Bool
 	Curse_Legs = GetIntValue(config, "Curse_Legs", Curse_Legs as int) as Bool
 	Curse_ReduceSlotUsage = GetIntValue(config, "Curse_ReduceSlotUsage", Curse_ReduceSlotUsage as int) as Bool
+
+	; Auxiliary - Hotkeys
+	LicenseStatusKey = GetIntValue(config, "LicenseStatusKey", LicenseStatusKey)
 
 	; Auxiliary - Advanced Settings
 	GameMessage = GetIntValue(config, "GameMessage", GameMessage as int) as Bool

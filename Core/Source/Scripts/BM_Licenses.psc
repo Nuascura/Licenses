@@ -3,6 +3,7 @@ Scriptname BM_Licenses extends Quest conditional
 import PO3_SKSEFunctions
 import PapyrusUtil
 import SPE_Utility
+import SPE_Form
 import SPE_ObjectRef
 import BM_API
 import BM_API_DD
@@ -23,19 +24,7 @@ int Function CheckNullifyMagickaCurse(actor player)
 EndFunction
 
 Bool Function HasWhitelistedKeyword(Form kForm)
-    if kForm.HasKeyword(KeywordQuestItem[0]) && kForm.HasKeyword(KeywordQuestItem[1])
-        return true
-    endIf
-
-    int i = 0
-    while i < KeywordModItem.Length
-        if kForm.HasKeyword(KeywordModItem[i])
-            return true
-        endIf
-        i += 1
-    endWhile
-
-    return false
+    return FormHasKeywords(kForm, KeywordQuestItem, true) || FormHasKeywords(kForm, KeywordModItem, false)
 EndFunction
 
 ; ---------- Post-Confrontation Sequence ----------

@@ -6,7 +6,11 @@ Scriptname BM_D_Armor_Buy Extends TopicInfo Hidden
 Function Fragment_0(ObjectReference akSpeakerRef)
 Actor akSpeaker = akSpeakerRef as Actor
 ;BEGIN CODE
-bmlUtility.BM_PurchaseArmorLicense(locForms = BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
+If bmlmcm.TerritorialBasis[0]
+    bmlUtility.BM_PurchaseArmorLicense(BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
+Else
+    bmlUtility.BM_PurchaseArmorLicense(licenses.LicenseEnforcementLocs[0].toArray())
+EndIf
 ;END CODE
 EndFunction
 ;END FRAGMENT
@@ -14,3 +18,5 @@ EndFunction
 ;END FRAGMENT CODE - Do not edit anything between this and the begin comment
 
 BM_Licenses_Utility Property bmlUtility Auto
+BM_Licenses_MCM Property bmlmcm Auto
+BM_Licenses Property licenses Auto

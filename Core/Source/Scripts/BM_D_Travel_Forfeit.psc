@@ -6,7 +6,7 @@ Scriptname BM_D_Travel_Forfeit Extends TopicInfo Hidden
 Function Fragment_0(ObjectReference akSpeakerRef)
 Actor akSpeaker = akSpeakerRef as Actor
 ;BEGIN CODE
-bmlUtility.BM_ExpireTravelPermit(licenses.LicenseEnforcementLocs[7].toArray())
+bmlUtility.BM_ExpireTravelPermit(licenses.LicenseEnforcementLocs[7].toArray(), true)
 if !BM_API.HasValidTeammateBySex(BM_FollowerMale.GetValue(), BM_FollowerFemale.GetValue())
     bmlUtility.StoreSavedLocation()
 endIf

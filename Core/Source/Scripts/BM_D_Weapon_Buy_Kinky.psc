@@ -6,7 +6,11 @@ Scriptname BM_D_Weapon_Buy_Kinky Extends TopicInfo Hidden
 Function Fragment_0(ObjectReference akSpeakerRef)
 Actor akSpeaker = akSpeakerRef as Actor
 ;BEGIN CODE
-bmlUtility.BM_PurchaseWeaponLicense(locForms = BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
+If bmlmcm.TerritorialBasis[5]
+    bmlUtility.BM_PurchaseWeaponLicense(BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
+Else
+    bmlUtility.BM_PurchaseWeaponLicense(licenses.LicenseEnforcementLocs[5].toArray())
+EndIf
 ;END CODE
 EndFunction
 ;END FRAGMENT
@@ -14,3 +18,5 @@ EndFunction
 ;END FRAGMENT CODE - Do not edit anything between this and the begin comment
 
 BM_Licenses_Utility Property bmlUtility Auto
+BM_Licenses_MCM Property bmlmcm Auto
+BM_Licenses Property licenses Auto

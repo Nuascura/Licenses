@@ -2,14 +2,12 @@ Scriptname BM_ME_HostLicenseTemplate extends activemagiceffect
 
 import BM_API
 
-BM_Licenses_MCM Property bmlmcm auto
 BM_Licenses_Utility Property bmlUtility Auto
 
 Actor Property TargetActor Auto
 String Property TargetString Auto
 Int Property TargetInteger Auto
 Book Property TargetBook Auto
-FormList Property TargetHolds Auto
 BM_ME_HostLicenseTemplateBridge TemplateBridge
 
 Event OnEffectStart(Actor akTarget, Actor akCaster)
@@ -21,8 +19,6 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
 
     If TemplateBridge.IsLicenseActive()
         StartLicense()
-    ElseIf !bmlmcm.LicenseTerritories
-        EndLicense()
     EndIf
 EndEvent
 
@@ -78,8 +74,6 @@ EndFunction
 
 Function EndLicense()
     GoToState("")
-    SendCustomEvent_SingleInt("BM-LPO_LicenseExpired", TargetInteger)
-    TargetHolds.RemoveAddedForm(bmlUtility.enforcementLoc)
 EndFunction
 
 Function RegisterEvents()

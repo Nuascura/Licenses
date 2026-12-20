@@ -35,17 +35,17 @@ Scriptname BM_API Hidden
 
 ; Get - Mod Version
 string Function GetModVersion() Global
-    return "1.27.1"
+    return "1.27.2"
 EndFunction
 
 ; Get - Config Version
 int Function GetConfigVersion() Global
-	return 22
+	return 23
 EndFunction
 
 ; Get - Script Version
 int Function GetVersion() Global
-	return 0x01270122 ; 0x01020304
+	return 0x01270223 ; 0x01020304
 EndFunction
 
 ; Get - Mod Name
@@ -277,7 +277,7 @@ EndFunction
 ; Parameter 2 asks if you want the license to never expire.
 ; Parameter 3 asks for an array of LocTypeHold locations. An empty array "new Form[1]" tells LPO to select the player's current hold.
 ; Parameter 4 asks if you want to skip safety checks. Don't change this boolean from its default unless absolutely necessary.
-bool Function PurchaseLicense(int LicenseType, bool SubtractGold = true, bool Lifetime = false, Form[] ValidLocs, bool CheckSafety = true, BM_Licenses_Utility bmlUtility = none) Global
+bool Function PurchaseLicense(int LicenseType, Form[] ValidLocs, bool SubtractGold = true, bool Lifetime = false, bool CheckSafety = true, BM_Licenses_Utility bmlUtility = none) Global
     if !bmlUtility
         bmlUtility = GetUtility()
     endIf
@@ -289,31 +289,31 @@ bool Function PurchaseLicense(int LicenseType, bool SubtractGold = true, bool Li
     ValidLocs = GetFormArrayValidated(ValidLocs, bmlUtility.enforcementLoc)
 
     If LicenseType == 0
-        bmlUtility.BM_PurchaseArmorLicense(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseArmorLicense(ValidLocs, SubtractGold, Lifetime)
     elseIf LicenseType == 1
-        bmlUtility.BM_PurchaseBikiniLicense(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseBikiniLicense(ValidLocs, SubtractGold, Lifetime)
     elseIf LicenseType == 2
-        bmlUtility.BM_PurchaseBikiniExemption(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseBikiniExemption(ValidLocs, SubtractGold, Lifetime)
     elseIf LicenseType == 3
-        bmlUtility.BM_PurchaseClothingLicense(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseClothingLicense(ValidLocs, SubtractGold, Lifetime)
     elseIf LicenseType == 4
-        bmlUtility.BM_PurchaseMagicLicense(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseMagicLicense(ValidLocs, SubtractGold, Lifetime)
     elseIf LicenseType == 5
-        bmlUtility.BM_PurchaseWeaponLicense(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseWeaponLicense(ValidLocs, SubtractGold, Lifetime)
     elseIf LicenseType == 6
-        bmlUtility.BM_PurchaseCraftingLicense(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseCraftingLicense(ValidLocs, SubtractGold, Lifetime)
     elseIf LicenseType == 7
-        bmlUtility.BM_PurchaseTravelPermit(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseTravelPermit(ValidLocs, SubtractGold, Lifetime)
     elseIf LicenseType == 8
-        bmlUtility.BM_PurchaseCollarExemption(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseCollarExemption(ValidLocs, SubtractGold, Lifetime)
     elseIf LicenseType == 9
-        bmlUtility.BM_PurchaseLifeInsurance(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseLifeInsurance(ValidLocs, SubtractGold, Lifetime)
     elseIf LicenseType == 10
-        bmlUtility.BM_PurchaseCurfewExemption(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseCurfewExemption(ValidLocs, SubtractGold, Lifetime)
     elseIf LicenseType == 11
-        bmlUtility.BM_PurchaseTradingLicense(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseTradingLicense(ValidLocs, SubtractGold, Lifetime)
     elseIf LicenseType == 12
-        bmlUtility.BM_PurchaseWhoreLicense(SubtractGold, Lifetime, ValidLocs)
+        bmlUtility.BM_PurchaseWhoreLicense(ValidLocs, SubtractGold, Lifetime)
     else
         return false
     endIf
@@ -324,9 +324,10 @@ EndFunction
 ; Expire License
 ; Parameter 0 asks for an integer corresponding to a license type.
 ; Parameter 1 asks for an array of LocTypeHold locations. An empty array "new Form[1]" tells LPO to select the player's current hold.
-; Parameter 2 asks if you want to push to refresh mod-wide variables. If manually expiring multiple licenses in succession, pass true only with the last ExpireLicense call.
+; Parameter 2 asks if you want to clear all active permissions for this license.
+; Parameter 3 asks if you want to push to refresh mod-wide variables. If manually expiring multiple licenses in succession, pass true only with the last ExpireLicense call.
 ; Note: This function prematurely ends active license cycles. If you want to steal a license, use RemoveItem() or RemoveLicense() below.
-bool Function ExpireLicense(int LicenseType, Form[] ValidLocs, bool Push = true, BM_Licenses_Utility bmlUtility = none) Global
+bool Function ExpireLicense(int LicenseType, Form[] ValidLocs, bool RevertAll = false, bool Push = true, BM_Licenses_Utility bmlUtility = none) Global
     if !bmlUtility
         bmlUtility = GetUtility()
     endIf
@@ -334,31 +335,31 @@ bool Function ExpireLicense(int LicenseType, Form[] ValidLocs, bool Push = true,
     ValidLocs = GetFormArrayValidated(ValidLocs, bmlUtility.enforcementLoc)
     
     If LicenseType == 0
-        bmlUtility.BM_ExpireArmorLicense(ValidLocs)
+        bmlUtility.BM_ExpireArmorLicense(ValidLocs, RevertAll)
     elseIf LicenseType == 1
-        bmlUtility.BM_ExpireBikiniLicense(ValidLocs)
+        bmlUtility.BM_ExpireBikiniLicense(ValidLocs, RevertAll)
     elseIf LicenseType == 2
-        bmlUtility.BM_ExpireBikiniExemption(ValidLocs)
+        bmlUtility.BM_ExpireBikiniExemption(ValidLocs, RevertAll)
     elseIf LicenseType == 3
-        bmlUtility.BM_ExpireClothingLicense(ValidLocs)
+        bmlUtility.BM_ExpireClothingLicense(ValidLocs, RevertAll)
     elseIf LicenseType == 4
-        bmlUtility.BM_ExpireMagicLicense(ValidLocs)
+        bmlUtility.BM_ExpireMagicLicense(ValidLocs, RevertAll)
     elseIf LicenseType == 5
-        bmlUtility.BM_ExpireWeaponLicense(ValidLocs)
+        bmlUtility.BM_ExpireWeaponLicense(ValidLocs, RevertAll)
     elseIf LicenseType == 6
-        bmlUtility.BM_ExpireCraftingLicense(ValidLocs)
+        bmlUtility.BM_ExpireCraftingLicense(ValidLocs, RevertAll)
     elseIf LicenseType == 7
-        bmlUtility.BM_ExpireTravelPermit(ValidLocs)
+        bmlUtility.BM_ExpireTravelPermit(ValidLocs, RevertAll)
     elseIf LicenseType == 8
-        bmlUtility.BM_ExpireCollarExemption(ValidLocs)
+        bmlUtility.BM_ExpireCollarExemption(ValidLocs, RevertAll)
     elseIf LicenseType == 9
-        bmlUtility.BM_ExpireLifeInsurance(ValidLocs)
+        bmlUtility.BM_ExpireLifeInsurance(ValidLocs, RevertAll)
     elseIf LicenseType == 10
-        bmlUtility.BM_ExpireCurfewExemption(ValidLocs)
+        bmlUtility.BM_ExpireCurfewExemption(ValidLocs, RevertAll)
     elseIf LicenseType == 11
-        bmlUtility.BM_ExpireTradingLicense(ValidLocs)
+        bmlUtility.BM_ExpireTradingLicense(ValidLocs, RevertAll)
     elseIf LicenseType == 12
-        bmlUtility.BM_ExpireWhoreLicense(ValidLocs)
+        bmlUtility.BM_ExpireWhoreLicense(ValidLocs, RevertAll)
     else
         return false
     endIf
@@ -466,13 +467,15 @@ Location Function FindLocFromList(Location[] LocArray, FormList LocList) Global
 EndFunction
 
 Location Function FindLocFromParent(Location akLoc, FormList LocList, Keyword akKeyword = none) Global
-    int index = 0
-    While(index < LocList.GetSize())
-        If akLoc.IsSameLocation(LocList.GetAt(index) as location, akKeyword)
-            Return LocList.GetAt(index) as location
-        EndIf
-        index += 1
-    EndWhile
+    If akLoc
+        int index = 0
+        While(index < LocList.GetSize())
+            If akLoc.IsSameLocation(LocList.GetAt(index) as location, akKeyword)
+                Return LocList.GetAt(index) as location
+            EndIf
+            index += 1
+        EndWhile
+    EndIf
     return none
 EndFunction
 
@@ -545,6 +548,104 @@ Form[] Function GetFormArrayValidated(Form[] akForms, Form akDefault) Global
         EndIf
     EndIf
     Return GetFormAsArray(akDefault)
+EndFunction
+
+bool[] Function GetHasLicenseArr(BM_Licenses kScript) Global
+    bool[] arr = new bool[13]
+    arr[0] = kScript.hasArmorLicense
+    arr[1] = kScript.hasBikiniLicense
+    arr[2] = kScript.hasBikiniExemption
+    arr[3] = kScript.hasClothingLicense
+    arr[4] = kScript.hasMagicLicense
+    arr[5] = kScript.hasWeaponLicense
+    arr[6] = kScript.hasCraftingLicense
+    arr[7] = kScript.hasTravelPermit
+    arr[8] = kScript.hasCollarExemption
+    arr[9] = kScript.hasInsurance
+    arr[10] = kScript.hasCurfewExemption
+    arr[11] = kScript.hasTradingLicense
+    arr[12] = kScript.hasWhoreLicense
+    return arr
+EndFunction
+
+bool[] Function GetHasViolationArr(BM_Licenses kScript) Global
+    bool[] arr = new bool[13]
+    arr[0] = kScript.isArmorViolation == 1
+    arr[1] = kScript.isBikiniViolation == 1
+    arr[2] = kScript.isBikiniViolation == 2
+    arr[3] = kScript.isClothingViolation == 1
+    arr[4] = kScript.isMagicViolation == 1
+    arr[5] = kScript.isWeaponViolation == 1
+    arr[6] = kScript.isCraftingViolation == 1
+    arr[7] = kScript.isTravelViolation == 1
+    arr[8] = kScript.isCollarViolation == 1
+    arr[9] = kScript.isUninsuredViolation == 1
+    arr[10] = kScript.isCurfewViolation == 1
+    arr[11] = kScript.isTradingViolation == 1
+    arr[12] = kScript.isWhoreViolation == 1
+    return arr
+EndFunction
+
+float[] Function GetExpirationTimeArr(BM_Licenses kScript) Global
+    float[] arr = new float[13]
+    arr[0] = kScript.armorLicenseExpirationTime
+    arr[1] = kScript.bikiniLicenseExpirationTime
+    arr[2] = kScript.bikiniExemptionExpirationTime
+    arr[3] = kScript.clothingLicenseExpirationTime
+    arr[4] = kScript.magicLicenseExpirationTime
+    arr[5] = kScript.weaponLicenseExpirationTime
+    arr[6] = kScript.craftingLicenseExpirationTime
+    arr[7] = kScript.travelPermitExpirationTime
+    arr[8] = kScript.collarExemptionExpirationTime
+    arr[9] = kScript.insuranceExpirationTime
+    arr[10] = kScript.curfewExemptionExpirationTime
+    arr[11] = kScript.tradingLicenseExpirationTime
+    arr[12] = kScript.whoreLicenseExpirationTime
+    return arr
+EndFunction
+
+float[] Function GetCooldownTimeArr(BM_Licenses kScript) Global
+    float[] arr = new float[13]
+    arr[0] = kScript.armorLicenseCooldownTime
+    arr[1] = kScript.bikiniLicenseCooldownTime
+    arr[2] = kScript.bikiniExemptionCooldownTime
+    arr[3] = kScript.clothingLicenseCooldownTime
+    arr[4] = kScript.magicLicenseCooldownTime
+    arr[5] = kScript.weaponLicenseCooldownTime
+    arr[6] = kScript.craftingLicenseCooldownTime
+    arr[7] = kScript.travelPermitCooldownTime
+    arr[8] = kScript.collarExemptionCooldownTime
+    arr[9] = kScript.insuranceCooldownTime
+    arr[10] = kScript.curfewExemptionCooldownTime
+    arr[11] = kScript.tradingLicenseCooldownTime
+    arr[12] = kScript.whoreLicenseCooldownTime
+    return arr
+EndFunction
+
+bool[] Function GetLicenseFeatureArr(BM_Licenses_MCM kScript) Global
+    bool[] arr = new bool[13]
+    arr[0] = kScript.isArmorLicenseFeatureEnabled == 1
+    arr[1] = kScript.isBikiniLicenseFeatureEnabled == 1
+    arr[2] = kScript.isBikiniLicenseFeatureEnabled == 2
+    arr[3] = kScript.isClothingLicenseFeatureEnabled == 1
+    arr[4] = kScript.isMagicLicenseFeatureEnabled == 1
+    arr[5] = kScript.isWeaponLicenseFeatureEnabled == 1
+    arr[6] = kScript.isCraftingLicenseFeatureEnabled == 1
+    arr[7] = kScript.isTravelPermitFeatureEnabled == 1
+    arr[8] = kScript.isCollarExemptionFeatureEnabled == 1
+    arr[9] = kScript.isInsuranceFeatureEnabled == 1
+    arr[10] = kScript.isCurfewExemptionFeatureEnabled == 1
+    arr[11] = kScript.isTradingLicenseFeatureEnabled == 1
+    arr[12] = kScript.isWhoreLicenseFeatureEnabled == 1
+    return arr
+EndFunction
+
+int[] Function IntListToArrayEx(string FileName, string KeyName, int[] missing) Global
+    int[] arr = JsonUtil.IntListToArray(FileName, KeyName)
+    if arr
+        return arr
+    endIf
+    return missing
 EndFunction
 
 Function SendCustomEvent_SingleInt(string EventName, int aiArg1 = 0) Global

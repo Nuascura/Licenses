@@ -6,7 +6,11 @@ Scriptname BM_D_Bikini2_Buy_Kinky Extends TopicInfo Hidden
 Function Fragment_0(ObjectReference akSpeakerRef)
 Actor akSpeaker = akSpeakerRef as Actor
 ;BEGIN CODE
-bmlUtility.BM_PurchaseBikiniExemption(locForms = BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
+If bmlmcm.TerritorialBasis[2]
+    bmlUtility.BM_PurchaseBikiniExemption(BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
+Else
+    bmlUtility.BM_PurchaseBikiniExemption(licenses.LicenseEnforcementLocs[2].toArray())
+EndIf
 ;END CODE
 EndFunction
 ;END FRAGMENT
@@ -14,3 +18,5 @@ EndFunction
 ;END FRAGMENT CODE - Do not edit anything between this and the begin comment
 
 BM_Licenses_Utility Property bmlUtility Auto
+BM_Licenses_MCM Property bmlmcm Auto
+BM_Licenses Property licenses Auto
