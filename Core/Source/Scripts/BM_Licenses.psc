@@ -14,11 +14,7 @@ import BM_API_DD
 
 int Function CheckNullifyMagickaCurse(actor player)
     if bmlmcm.isMagicLicenseFeatureEnabled && bmlmcm.NullifyMagickaSource > 0 
-        if player.HasMagicEffect(NullifyMagickaMagicEffect)
-            return 1
-        else
-            return 0
-        endIf
+        return player.HasMagicEffect(NullifyMagickaMagicEffect) as int
     endIf
     return -1
 EndFunction
