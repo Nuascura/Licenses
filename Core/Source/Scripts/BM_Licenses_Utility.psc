@@ -518,21 +518,7 @@ EndFunction
 
 ; ---------- Core Licenses Counters ----------
 Int Function CountValidLicenses()
-    Bool[] LicenseArray = new Bool[13]
-    LicenseArray[0] = licenses.hasArmorLicense
-    LicenseArray[1] = licenses.hasBikiniLicense
-    LicenseArray[2] = licenses.hasBikiniExemption
-    LicenseArray[3] = licenses.hasClothingLicense
-    LicenseArray[4] = licenses.hasMagicLicense
-    LicenseArray[5] = licenses.hasWeaponLicense
-    LicenseArray[6] = licenses.hasCraftingLicense
-    LicenseArray[7] = licenses.hasTravelPermit
-    LicenseArray[8] = licenses.hasCollarExemption
-    LicenseArray[9] = licenses.hasInsurance
-    LicenseArray[10] = licenses.hasCurfewExemption
-    LicenseArray[11] = licenses.hasTradingLicense
-    LicenseArray[12] = licenses.hasWhoreLicense
-    return CountBool(LicenseArray, true)
+    return CountBool(GetHasLicenseArr(licenses), true)
 EndFunction
 
 Int Function CountActiveLicenses()
