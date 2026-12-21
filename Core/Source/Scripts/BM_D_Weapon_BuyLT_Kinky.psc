@@ -9,7 +9,7 @@ Actor akSpeaker = akSpeakerRef as Actor
 If bmlmcm.TerritorialBasis[5]
     bmlUtility.BM_PurchaseWeaponLicense(BM_API.GetFormAsArray(bmlUtility.enforcementLoc), lifetime = true)
 Else
-    bmlUtility.BM_PurchaseWeaponLicense(licenses.LicenseEnforcementLocs[5].toArray(), lifetime = true)
+    bmlUtility.BM_PurchaseWeaponLicense(BM_API.GetFormAsArray(licenses.LicenseEnforcementLocs[5].GetAt(0)), lifetime = true)
 EndIf
 ;END CODE
 EndFunction

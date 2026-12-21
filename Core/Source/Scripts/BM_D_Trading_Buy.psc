@@ -9,7 +9,7 @@ Actor akSpeaker = akSpeakerRef as Actor
 If bmlmcm.TerritorialBasis[11]
     bmlUtility.BM_PurchaseTradingLicense(BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
 Else
-    bmlUtility.BM_PurchaseTradingLicense(licenses.LicenseEnforcementLocs[11].toArray())
+    bmlUtility.BM_PurchaseTradingLicense(BM_API.GetFormAsArray(licenses.LicenseEnforcementLocs[11].GetAt(0)))
 EndIf
 ;END CODE
 EndFunction

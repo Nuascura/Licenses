@@ -521,182 +521,208 @@ ObjectReference Property ItemConfiscationChest Auto
 bool Property hasArmorLicense = true auto conditional
 bool Property ArmorLicense
     bool Function Get()
-        armorLicenseExpirationTime = armorLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        armorLicenseCooldownTime = armorLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return armorLicenseExpirationTime != -1.0 && LicenseLocs[0].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(0)
+        armorLicenseExpirationTime = armorLicenseExpirationTimeArr[i]
+        armorLicenseCooldownTime = armorLicenseCooldownTimeArr[i]
+        Return armorLicenseExpirationTime != -1.0 && LicenseLocs[0].HasForm(LicenseEnforcementLocs[0].GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(0)
         hasArmorLicense = ActualizeValue("ArmorLicense", value, bmlmcm.isArmorLicenseFeatureEnabled && LicenseEnforcementLocs[0].HasForm(bmlUtility.enforcementLoc))
-        armorLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex] = armorLicenseExpirationTime
-        armorLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex] = armorLicenseCooldownTime
+        armorLicenseExpirationTimeArr[i] = armorLicenseExpirationTime
+        armorLicenseCooldownTimeArr[i] = armorLicenseCooldownTime
     EndFunction
 EndProperty
 
 bool Property hasBikiniLicense = true auto conditional
 bool Property BikiniLicense
     bool Function Get()
-        bikiniLicenseExpirationTime = bikiniLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        bikiniLicenseCooldownTime = bikiniLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return bikiniLicenseExpirationTime != -1.0 && LicenseLocs[1].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(1)
+        bikiniLicenseExpirationTime = bikiniLicenseExpirationTimeArr[i]
+        bikiniLicenseCooldownTime = bikiniLicenseCooldownTimeArr[i]
+        Return bikiniLicenseExpirationTime != -1.0 && LicenseLocs[1].HasForm(LicenseEnforcementLocs[1].GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(1)
         hasBikiniLicense = ActualizeValue("BikiniLicense", value, bmlmcm.isBikiniLicenseFeatureEnabled == 1 && LicenseEnforcementLocs[1].HasForm(bmlUtility.enforcementLoc))
-        bikiniLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex] = bikiniLicenseExpirationTime
-        bikiniLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex] = bikiniLicenseCooldownTime
+        bikiniLicenseExpirationTimeArr[i] = bikiniLicenseExpirationTime
+        bikiniLicenseCooldownTimeArr[i] = bikiniLicenseCooldownTime
     EndFunction
 EndProperty
 
 bool Property hasBikiniExemption = true auto conditional
 bool Property BikiniExemption
     bool Function Get()
-        bikiniExemptionExpirationTime = bikiniExemptionExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        bikiniExemptionCooldownTime = bikiniExemptionCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return bikiniExemptionExpirationTime != -1.0 && LicenseLocs[2].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(2)
+        bikiniExemptionExpirationTime = bikiniExemptionExpirationTimeArr[i]
+        bikiniExemptionCooldownTime = bikiniExemptionCooldownTimeArr[i]
+        Return bikiniExemptionExpirationTime != -1.0 && LicenseLocs[2].HasForm(LicenseEnforcementLocs[2].GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(2)
         hasBikiniExemption = ActualizeValue("BikiniExemption", value, bmlmcm.isBikiniLicenseFeatureEnabled == 2 && LicenseEnforcementLocs[2].HasForm(bmlUtility.enforcementLoc))
-        bikiniExemptionExpirationTimeArr[bmlUtility.enforcementLocIndex] = bikiniExemptionExpirationTime
-        bikiniExemptionCooldownTimeArr[bmlUtility.enforcementLocIndex] = bikiniExemptionCooldownTime
+        bikiniExemptionExpirationTimeArr[i] = bikiniExemptionExpirationTime
+        bikiniExemptionCooldownTimeArr[i] = bikiniExemptionCooldownTime
     EndFunction
 EndProperty
 
 bool Property hasClothingLicense = true auto conditional
 bool Property ClothingLicense
     bool Function Get()
-        clothingLicenseExpirationTime = clothingLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        clothingLicenseCooldownTime = clothingLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return clothingLicenseExpirationTime != -1.0 && LicenseLocs[3].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(3)
+        clothingLicenseExpirationTime = clothingLicenseExpirationTimeArr[i]
+        clothingLicenseCooldownTime = clothingLicenseCooldownTimeArr[i]
+        Return clothingLicenseExpirationTime != -1.0 && LicenseLocs[3].HasForm(LicenseEnforcementLocs[3].GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(3)
         hasClothingLicense = ActualizeValue("ClothingLicense", value, bmlmcm.isClothingLicenseFeatureEnabled && LicenseEnforcementLocs[3].HasForm(bmlUtility.enforcementLoc))
-        clothingLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex] = clothingLicenseExpirationTime
-        clothingLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex] = clothingLicenseCooldownTime
+        clothingLicenseExpirationTimeArr[i] = clothingLicenseExpirationTime
+        clothingLicenseCooldownTimeArr[i] = clothingLicenseCooldownTime
     EndFunction
 EndProperty
 
 bool Property hasMagicLicense = true auto conditional
 bool Property MagicLicense
     bool Function Get()
-        magicLicenseExpirationTime = magicLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        magicLicenseCooldownTime = magicLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return magicLicenseExpirationTime != -1.0 && LicenseLocs[4].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(4)
+        magicLicenseExpirationTime = magicLicenseExpirationTimeArr[i]
+        magicLicenseCooldownTime = magicLicenseCooldownTimeArr[i]
+        Return magicLicenseExpirationTime != -1.0 && LicenseLocs[4].HasForm(LicenseEnforcementLocs[4].GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(4)
         hasMagicLicense = ActualizeValue("MagicLicense", value, bmlmcm.isMagicLicenseFeatureEnabled && LicenseEnforcementLocs[4].HasForm(bmlUtility.enforcementLoc))
-        magicLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex] = magicLicenseExpirationTime
-        magicLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex] = magicLicenseCooldownTime
+        magicLicenseExpirationTimeArr[i] = magicLicenseExpirationTime
+        magicLicenseCooldownTimeArr[i] = magicLicenseCooldownTime
     EndFunction
 EndProperty
 
 bool Property hasWeaponLicense = true auto conditional
 bool Property WeaponLicense
     bool Function Get()
-        weaponLicenseExpirationTime = weaponLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        weaponLicenseCooldownTime = weaponLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return weaponLicenseExpirationTime != -1.0 && LicenseLocs[5].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(5)
+        weaponLicenseExpirationTime = weaponLicenseExpirationTimeArr[i]
+        weaponLicenseCooldownTime = weaponLicenseCooldownTimeArr[i]
+        Return weaponLicenseExpirationTime != -1.0 && LicenseLocs[5].HasForm(LicenseEnforcementLocs[5].GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(5)
         hasWeaponLicense = ActualizeValue("WeaponLicense", value, bmlmcm.isWeaponLicenseFeatureEnabled && LicenseEnforcementLocs[5].HasForm(bmlUtility.enforcementLoc))
-        weaponLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex] = weaponLicenseExpirationTime
-        weaponLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex] = weaponLicenseCooldownTime
+        weaponLicenseExpirationTimeArr[i] = weaponLicenseExpirationTime
+        weaponLicenseCooldownTimeArr[i] = weaponLicenseCooldownTime
     EndFunction
 EndProperty
 
 bool Property hasCraftingLicense = true auto conditional
 bool Property CraftingLicense
     bool Function Get()
-        craftingLicenseExpirationTime = craftingLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        craftingLicenseCooldownTime = craftingLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return craftingLicenseExpirationTime != -1.0 && LicenseLocs[6].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(6)
+        craftingLicenseExpirationTime = craftingLicenseExpirationTimeArr[i]
+        craftingLicenseCooldownTime = craftingLicenseCooldownTimeArr[i]
+        Return craftingLicenseExpirationTime != -1.0 && LicenseLocs[6].HasForm(LicenseEnforcementLocs[6].GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(6)
         hasCraftingLicense = ActualizeValue("CraftingLicense", value, bmlmcm.isCraftingLicenseFeatureEnabled && LicenseEnforcementLocs[6].HasForm(bmlUtility.enforcementLoc))
-        craftingLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex] = craftingLicenseExpirationTime
-        craftingLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex] = craftingLicenseCooldownTime
+        craftingLicenseExpirationTimeArr[i] = craftingLicenseExpirationTime
+        craftingLicenseCooldownTimeArr[i] = craftingLicenseCooldownTime
     EndFunction
 EndProperty
 
 bool Property hasTravelPermit = true auto conditional
 bool Property TravelPermit
     bool Function Get()
-        travelPermitExpirationTime = travelPermitExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        travelPermitCooldownTime = travelPermitCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return travelPermitExpirationTime != -1.0 && LicenseLocs[7].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(7)
+        travelPermitExpirationTime = travelPermitExpirationTimeArr[i]
+        travelPermitCooldownTime = travelPermitCooldownTimeArr[i]
+        Return travelPermitExpirationTime != -1.0 && LicenseLocs[7].HasForm(LicenseEnforcementLocs[7].GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(7)
         hasTravelPermit = ActualizeValue("TravelPermit", value, bmlmcm.isTravelPermitFeatureEnabled && LicenseEnforcementLocs[7].HasForm(bmlUtility.enforcementLoc))
-        travelPermitExpirationTimeArr[bmlUtility.enforcementLocIndex] = travelPermitExpirationTime
-        travelPermitCooldownTimeArr[bmlUtility.enforcementLocIndex] = travelPermitCooldownTime
+        travelPermitExpirationTimeArr[i] = travelPermitExpirationTime
+        travelPermitCooldownTimeArr[i] = travelPermitCooldownTime
     EndFunction
 EndProperty
 
 bool Property hasCollarExemption = true auto conditional
 bool Property CollarExemption
     bool Function Get()
-        collarExemptionExpirationTime = collarExemptionExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        collarExemptionCooldownTime = collarExemptionCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return collarExemptionExpirationTime != -1.0 && LicenseLocs[8].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(8)
+        collarExemptionExpirationTime = collarExemptionExpirationTimeArr[i]
+        collarExemptionCooldownTime = collarExemptionCooldownTimeArr[i]
+        Return collarExemptionExpirationTime != -1.0 && LicenseLocs[8].HasForm(LicenseEnforcementLocs[8].GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(8)
         hasCollarExemption = ActualizeValue("CollarExemption", value, bmlmcm.isCollarExemptionFeatureEnabled && LicenseEnforcementLocs[8].HasForm(bmlUtility.enforcementLoc))
-        collarExemptionExpirationTimeArr[bmlUtility.enforcementLocIndex] = collarExemptionExpirationTime
-        collarExemptionCooldownTimeArr[bmlUtility.enforcementLocIndex] = collarExemptionCooldownTime
+        collarExemptionExpirationTimeArr[i] = collarExemptionExpirationTime
+        collarExemptionCooldownTimeArr[i] = collarExemptionCooldownTime
     EndFunction
 EndProperty
 
 bool Property hasInsurance = true auto conditional
 bool Property Insurance
     bool Function Get()
-        insuranceExpirationTime = insuranceExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        insuranceCooldownTime = insuranceCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return insuranceExpirationTime != -1.0 && LicenseLocs[9].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(9)
+        insuranceExpirationTime = insuranceExpirationTimeArr[i]
+        insuranceCooldownTime = insuranceCooldownTimeArr[i]
+        Return insuranceExpirationTime != -1.0 && LicenseLocs[9].HasForm(LicenseEnforcementLocs[9].GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(9)
         hasInsurance = ActualizeValue("Insurance", value, bmlmcm.isInsuranceFeatureEnabled && LicenseEnforcementLocs[9].HasForm(bmlUtility.enforcementLoc))
-        insuranceExpirationTimeArr[bmlUtility.enforcementLocIndex] = insuranceExpirationTime
-        insuranceCooldownTimeArr[bmlUtility.enforcementLocIndex] = insuranceCooldownTime
+        insuranceExpirationTimeArr[i] = insuranceExpirationTime
+        insuranceCooldownTimeArr[i] = insuranceCooldownTime
     EndFunction
 EndProperty
 
 bool Property hasCurfewExemption = true auto conditional
 bool Property CurfewExemption
     bool Function Get()
-        curfewExemptionExpirationTime = curfewExemptionExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        curfewExemptionCooldownTime = curfewExemptionCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return curfewExemptionExpirationTime != -1.0 && LicenseLocs[10].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(10)
+        curfewExemptionExpirationTime = curfewExemptionExpirationTimeArr[i]
+        curfewExemptionCooldownTime = curfewExemptionCooldownTimeArr[i]
+        Return curfewExemptionExpirationTime != -1.0 && LicenseLocs[10].HasForm(LicenseEnforcementLocs[10].GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(10)
         hasCurfewExemption = ActualizeValue("CurfewExemption", value, bmlmcm.isCurfewExemptionFeatureEnabled && LicenseEnforcementLocs[10].HasForm(bmlUtility.enforcementLoc))
-        curfewExemptionExpirationTimeArr[bmlUtility.enforcementLocIndex] = curfewExemptionExpirationTime
-        curfewExemptionCooldownTimeArr[bmlUtility.enforcementLocIndex] = curfewExemptionCooldownTime
+        curfewExemptionExpirationTimeArr[i] = curfewExemptionExpirationTime
+        curfewExemptionCooldownTimeArr[i] = curfewExemptionCooldownTime
     EndFunction
 EndProperty
 
 bool Property hasTradingLicense = true auto conditional
 bool Property TradingLicense
     bool Function Get()
-        tradingLicenseExpirationTime = tradingLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        tradingLicenseCooldownTime = tradingLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return tradingLicenseExpirationTime != -1.0 && LicenseLocs[11].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(11)
+        tradingLicenseExpirationTime = tradingLicenseExpirationTimeArr[i]
+        tradingLicenseCooldownTime = tradingLicenseCooldownTimeArr[i]
+        Return tradingLicenseExpirationTime != -1.0 && LicenseLocs[11].HasForm(LicenseEnforcementLocs[11].GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(11)
         hasTradingLicense = ActualizeValue("TradingLicense", value, bmlmcm.isTradingLicenseFeatureEnabled && LicenseEnforcementLocs[11].HasForm(bmlUtility.enforcementLoc))
-        tradingLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex] = tradingLicenseExpirationTime
-        tradingLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex] = tradingLicenseCooldownTime
+        tradingLicenseExpirationTimeArr[i] = tradingLicenseExpirationTime
+        tradingLicenseCooldownTimeArr[i] = tradingLicenseCooldownTime
     EndFunction
 EndProperty
 
 bool Property hasWhoreLicense = true auto conditional
 bool Property WhoreLicense
     bool Function Get()
-        whoreLicenseExpirationTime = whoreLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex]
-        whoreLicenseCooldownTime = whoreLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex]
-        Return whoreLicenseExpirationTime != -1.0 && LicenseLocs[12].HasForm(bmlUtility.enforcementLoc)
+        int i = bmlUtility.GetEnforcementLocIndex(12)
+        whoreLicenseExpirationTime = whoreLicenseExpirationTimeArr[i]
+        whoreLicenseCooldownTime = whoreLicenseCooldownTimeArr[i]
+        Return whoreLicenseExpirationTime != -1.0 && LicenseLocs[12].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
+        int i = bmlUtility.GetEnforcementLocIndex(12)
         hasWhoreLicense = ActualizeValue("WhoreLicense", value, bmlmcm.isWhoreLicenseFeatureEnabled && LicenseEnforcementLocs[12].HasForm(bmlUtility.enforcementLoc))
-        whoreLicenseExpirationTimeArr[bmlUtility.enforcementLocIndex] = whoreLicenseExpirationTime
-        whoreLicenseCooldownTimeArr[bmlUtility.enforcementLocIndex] = whoreLicenseCooldownTime
+        whoreLicenseExpirationTimeArr[i] = whoreLicenseExpirationTime
+        whoreLicenseCooldownTimeArr[i] = whoreLicenseCooldownTime
     EndFunction
 EndProperty
 

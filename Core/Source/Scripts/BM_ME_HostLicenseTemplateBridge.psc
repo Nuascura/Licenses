@@ -30,7 +30,7 @@ EndFunction
 State LicenseBridge_0
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasArmorLicense
-            licenses.ArmorLicense = heldState
+            licenses.hasArmorLicense = ActualizeValue("ArmorLicense", heldState, bmlmcm.isArmorLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[0].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
@@ -40,7 +40,7 @@ EndState
 State LicenseBridge_1
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasBikiniLicense
-            licenses.BikiniLicense = heldState
+            licenses.hasBikiniLicense = ActualizeValue("BikiniLicense", heldState, bmlmcm.isBikiniLicenseFeatureEnabled == 1 && licenses.LicenseEnforcementLocs[1].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
@@ -50,7 +50,7 @@ EndState
 State LicenseBridge_2
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasBikiniExemption
-            licenses.BikiniExemption = heldState
+            licenses.hasBikiniExemption = ActualizeValue("BikiniExemption", heldState, bmlmcm.isBikiniLicenseFeatureEnabled == 2 && licenses.LicenseEnforcementLocs[2].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
@@ -60,7 +60,7 @@ EndState
 State LicenseBridge_3
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasClothingLicense
-            licenses.ClothingLicense = heldState
+            licenses.hasClothingLicense = ActualizeValue("ClothingLicense", heldState, bmlmcm.isClothingLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[3].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
@@ -70,7 +70,7 @@ EndState
 State LicenseBridge_4
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasMagicLicense
-            licenses.MagicLicense = heldState
+            licenses.hasMagicLicense = ActualizeValue("MagicLicense", heldState, bmlmcm.isMagicLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[4].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
@@ -80,7 +80,7 @@ EndState
 State LicenseBridge_5
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasWeaponLicense
-            licenses.WeaponLicense = heldState
+            licenses.hasWeaponLicense = ActualizeValue("WeaponLicense", heldState, bmlmcm.isWeaponLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[5].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
@@ -90,7 +90,7 @@ EndState
 State LicenseBridge_6
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasCraftingLicense
-            licenses.CraftingLicense = heldState
+            licenses.hasCraftingLicense = ActualizeValue("CraftingLicense", heldState, bmlmcm.isCraftingLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[6].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
@@ -100,7 +100,7 @@ EndState
 State LicenseBridge_7
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasTravelPermit
-            licenses.TravelPermit = heldState
+            licenses.hasTravelPermit = ActualizeValue("TravelPermit", heldState, bmlmcm.isTravelPermitFeatureEnabled && licenses.LicenseEnforcementLocs[7].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
@@ -110,7 +110,7 @@ EndState
 State LicenseBridge_8
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasCollarExemption
-            licenses.CollarExemption = heldState
+            licenses.hasCollarExemption = ActualizeValue("CollarExemption", heldState, bmlmcm.isCollarExemptionFeatureEnabled && licenses.LicenseEnforcementLocs[8].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
@@ -120,7 +120,7 @@ EndState
 State LicenseBridge_9
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasInsurance
-            licenses.Insurance = heldState
+            licenses.hasInsurance = ActualizeValue("Insurance", heldState, bmlmcm.isInsuranceFeatureEnabled && licenses.LicenseEnforcementLocs[9].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
@@ -130,7 +130,7 @@ EndState
 State LicenseBridge_10
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasCurfewExemption
-            licenses.CurfewExemption = heldState
+            licenses.hasCurfewExemption = ActualizeValue("CurfewExemption", heldState, bmlmcm.isCurfewExemptionFeatureEnabled && licenses.LicenseEnforcementLocs[10].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
@@ -140,7 +140,7 @@ EndState
 State LicenseBridge_11
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasTradingLicense
-            licenses.TradingLicense = heldState
+            licenses.hasTradingLicense = ActualizeValue("TradingLicense", heldState, bmlmcm.isTradingLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[11].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()
@@ -150,7 +150,7 @@ EndState
 State LicenseBridge_12
     Function InventoryStateChange(Bool heldState)
         If heldState != licenses.hasWhoreLicense
-            licenses.WhoreLicense = heldState
+            licenses.hasWhoreLicense = ActualizeValue("WhoreLicense", heldState, bmlmcm.isWhoreLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[12].HasForm(bmlUtility.enforcementLoc))
         EndIf
     EndFunction
     Bool Function IsLicenseActive()

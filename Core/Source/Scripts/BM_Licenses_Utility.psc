@@ -1285,7 +1285,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.armorLicenseExpirationTime >= 0)
         if (currentTime >= licenses.armorLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[0])
-            BM_ExpireArmorLicense(currEnforcementLoc)
+            BM_ExpireArmorLicense(currEnforcementLoc, bmlmcm.TerritorialBasis[0])
         elseIf (licenses.armorLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[0], Math.ceiling(24 * (licenses.armorLicenseExpirationTime - currentTime)))
         endIf
@@ -1293,7 +1293,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.bikiniLicenseExpirationTime >= 0)
         if (currentTime >= licenses.bikiniLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[1])
-            BM_ExpireBikiniLicense(currEnforcementLoc)
+            BM_ExpireBikiniLicense(currEnforcementLoc, bmlmcm.TerritorialBasis[1])
         elseIf (licenses.bikiniLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[1], Math.ceiling(24 * (licenses.bikiniLicenseExpirationTime - currentTime)))
         endIf
@@ -1301,7 +1301,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.bikiniExemptionExpirationTime >= 0)
         if (currentTime >= licenses.bikiniExemptionExpirationTime)
             GameMessage(LicenseMessages_Expired[2])
-            BM_ExpireBikiniExemption(currEnforcementLoc)
+            BM_ExpireBikiniExemption(currEnforcementLoc, bmlmcm.TerritorialBasis[2])
         elseIf (licenses.bikiniExemptionExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[2], Math.ceiling(24 * (licenses.bikiniExemptionExpirationTime - currentTime)))
         endIf
@@ -1309,7 +1309,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.clothingLicenseExpirationTime >= 0)
         if (currentTime >= licenses.clothingLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[3])
-            BM_ExpireClothingLicense(currEnforcementLoc)
+            BM_ExpireClothingLicense(currEnforcementLoc, bmlmcm.TerritorialBasis[3])
         elseIf (licenses.clothingLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[3], Math.ceiling(24 * (licenses.clothingLicenseExpirationTime - currentTime)))
         endIf
@@ -1317,7 +1317,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.magicLicenseExpirationTime >= 0)
         if (currentTime >= licenses.magicLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[4])
-            BM_ExpireMagicLicense(currEnforcementLoc)
+            BM_ExpireMagicLicense(currEnforcementLoc, bmlmcm.TerritorialBasis[4])
         elseIf (licenses.magicLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[4], Math.ceiling(24 * (licenses.magicLicenseExpirationTime - currentTime)))
         endIf
@@ -1325,7 +1325,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.weaponLicenseExpirationTime >= 0)
         if (currentTime >= licenses.weaponLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[5])
-            BM_ExpireWeaponLicense(currEnforcementLoc)
+            BM_ExpireWeaponLicense(currEnforcementLoc, bmlmcm.TerritorialBasis[5])
         elseIf (licenses.weaponLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[5], Math.ceiling(24 * (licenses.weaponLicenseExpirationTime - currentTime)))
         endIf
@@ -1333,7 +1333,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.craftingLicenseExpirationTime >= 0)
         if (currentTime >= licenses.craftingLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[6])
-            BM_ExpireCraftingLicense(currEnforcementLoc)
+            BM_ExpireCraftingLicense(currEnforcementLoc, bmlmcm.TerritorialBasis[6])
         elseIf (licenses.craftingLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[6], Math.ceiling(24 * (licenses.craftingLicenseExpirationTime - currentTime)))
         endIf
@@ -1341,7 +1341,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.travelPermitExpirationTime >= 0)
         if (currentTime >= licenses.travelPermitExpirationTime)
             GameMessage(LicenseMessages_Expired[7])
-            BM_ExpireTravelPermit(currEnforcementLoc)
+            BM_ExpireTravelPermit(currEnforcementLoc, bmlmcm.TerritorialBasis[7])
         elseIf (licenses.travelPermitExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[7], Math.ceiling(24 * (licenses.travelPermitExpirationTime - currentTime)))
         endIf
@@ -1349,7 +1349,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.collarExemptionExpirationTime >= 0)
         if (currentTime >= licenses.collarExemptionExpirationTime)
             GameMessage(LicenseMessages_Expired[8])
-            BM_ExpireCollarExemption(currEnforcementLoc)
+            BM_ExpireCollarExemption(currEnforcementLoc, bmlmcm.TerritorialBasis[8])
         elseIf (licenses.collarExemptionExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[8], Math.ceiling(24 * (licenses.collarExemptionExpirationTime - currentTime)))
         endIf
@@ -1357,7 +1357,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.insuranceExpirationTime >= 0)
         if (currentTime >= licenses.insuranceExpirationTime)
             GameMessage(LicenseMessages_Expired[9])
-            BM_ExpireLifeInsurance(currEnforcementLoc)
+            BM_ExpireLifeInsurance(currEnforcementLoc, bmlmcm.TerritorialBasis[9])
         elseIf (licenses.insuranceExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[9], Math.ceiling(24 * (licenses.insuranceExpirationTime - currentTime)))
         endIf
@@ -1365,7 +1365,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.curfewExemptionExpirationTime >= 0)
         if (currentTime >= licenses.curfewExemptionExpirationTime)
             GameMessage(LicenseMessages_Expired[10])
-            BM_ExpireCurfewExemption(currEnforcementLoc)
+            BM_ExpireCurfewExemption(currEnforcementLoc, bmlmcm.TerritorialBasis[10])
         elseIf (licenses.curfewExemptionExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[10], Math.ceiling(24 * (licenses.curfewExemptionExpirationTime - currentTime)))
         endIf
@@ -1373,7 +1373,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.tradingLicenseExpirationTime >= 0)
         if (currentTime >= licenses.tradingLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[11])
-            BM_ExpireTradingLicense(currEnforcementLoc)
+            BM_ExpireTradingLicense(currEnforcementLoc, bmlmcm.TerritorialBasis[11])
         elseIf (licenses.tradingLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[11], Math.ceiling(24 * (licenses.tradingLicenseExpirationTime - currentTime)))
         endIf
@@ -1381,7 +1381,7 @@ Function RefreshLicenseStatus(float currentTime)
     if (licenses.whoreLicenseExpirationTime >= 0)
         if (currentTime >= licenses.whoreLicenseExpirationTime)
             GameMessage(LicenseMessages_Expired[12])
-            BM_ExpireWhoreLicense(currEnforcementLoc)
+            BM_ExpireWhoreLicense(currEnforcementLoc, bmlmcm.TerritorialBasis[12])
         elseIf (licenses.whoreLicenseExpirationTime - currentTime < 2)
             GameMessage(LicenseMessages_Countdown[12], Math.ceiling(24 * (licenses.whoreLicenseExpirationTime - currentTime)))
         endIf
@@ -1752,6 +1752,13 @@ Function StoreValueByLocIndex(Float value, Float[] fArr, Form[] locForms)
         fArr[BM_Holds.Find(locForms[i])] = value
     endWhile
 EndFunction
+
+Int Function GetEnforcementLocIndex(Int LicenseID = -1)
+    If LicenseID != -1 && bmlmcm.TerritorialBasis[LicenseID]
+        Return enforcementLocIndex
+    EndIf
+    Return 0
+EndFunction
 ; ------------------------------
 
 ; ----------------------------------------------------------------------------------------------------
@@ -1817,7 +1824,6 @@ FormList Property BM_LicensesIgnoreSpell  Auto
 FormList Property BM_LicensesIgnoreShout  Auto
 FormList Property BM_LicensesIgnoreWorldspace  Auto
 Keyword Property BM_LicensesIgnoreLocation Auto
-Int Property enforcementLocIndex = -1 auto hidden
 Location Property enforcementLoc auto hidden
 Location Property currLocParent auto hidden
 Location Property currLoc auto hidden
@@ -1842,6 +1848,7 @@ Bool Property Licenses_CachedState auto hidden
 Int Property LicenseActiveCount_CachedAmt auto hidden
 Int Property LicenseValidCount_CachedAmt auto hidden
 Int Property ViolationActiveCount_CachedAmt auto hidden
+Int Property enforcementLocIndex = -1 auto hidden
 Float Property LastStatusCheck auto hidden
 
 ; Vanilla Keywords

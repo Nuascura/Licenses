@@ -9,7 +9,7 @@ Actor akSpeaker = akSpeakerRef as Actor
 If bmlmcm.TerritorialBasis[10]
     bmlUtility.BM_PurchaseCurfewExemption(BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
 Else
-    bmlUtility.BM_PurchaseCurfewExemption(licenses.LicenseEnforcementLocs[10].toArray())
+    bmlUtility.BM_PurchaseCurfewExemption(BM_API.GetFormAsArray(licenses.LicenseEnforcementLocs[10].GetAt(0)))
 EndIf
 ;END CODE
 EndFunction

@@ -9,7 +9,7 @@ Actor akSpeaker = akSpeakerRef as Actor
 If bmlmcm.TerritorialBasis[8]
     bmlUtility.BM_PurchaseCollarExemption(BM_API.GetFormAsArray(bmlUtility.enforcementLoc))
 Else
-    bmlUtility.BM_PurchaseCollarExemption(licenses.LicenseEnforcementLocs[8].toArray())
+    bmlUtility.BM_PurchaseCollarExemption(BM_API.GetFormAsArray(licenses.LicenseEnforcementLocs[8].GetAt(0)))
 EndIf
 ;END CODE
 EndFunction
