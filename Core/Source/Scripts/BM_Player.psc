@@ -67,8 +67,8 @@ Event OnKeyDown(Int KeyCode)
         bool[] LicenseFeatureArr = GetLicenseFeatureArr(bmlmcm)
         float[] ExpirationTimeArr = GetExpirationTimeArr(licenses)
         float[] CooldownTimeArr = GetCooldownTimeArr(licenses)
-        while i < bmlUtility.LicenseMID.Length
-            WriteOut = WriteOut + WriteFeatureState(bmlUtility.LicenseMID[i], LicenseFeatureArr[i], ExpirationTimeArr[i], CooldownTimeArr[i])
+        while i < bmlUtility.BM_LicenseBooks.GetSize()
+            WriteOut = WriteOut + WriteFeatureState(bmlUtility.BM_LicenseBooks.GetAt(i).GetName(), LicenseFeatureArr[i], ExpirationTimeArr[i], CooldownTimeArr[i])
             i += 1
         endWhile
         
