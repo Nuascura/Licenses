@@ -10,6 +10,8 @@ string config = "../../../Interface/Licenses/Settings.json"
 string override_ItemTypeBikini = "../../../Interface/Licenses/override_ItemTypeBikini.json"
 string override_LicenseEnforcementLocs = "../../../Interface/Licenses/override_LicenseEnforcementLocs.json"
 string[] ModVersionCache
+Int[] OID_Cache
+Int OID_Index
 GlobalVariable Property Licenses_State auto
 
 import PapyrusUtil
@@ -121,11 +123,9 @@ GlobalVariable Property BM_CollarDuration Auto
 
 ; Page 5 - Enforcement Basis
 Int[] Property TerritorialBasis Auto
-Int[] EnforcementBasisOID
 
 ; Page 6 - Slot Filtering
 Int[] Property ArmorSlotArray Auto
-Int[] SlotFilteringOID
 
 ; Page 7 - Integrations
 ; Devious Devices
@@ -223,6 +223,90 @@ bool Function CheckVersionConflict()
 	return false
 EndFunction
 
+Bool Function BypassKeyCodeConflict(string conflictControl, string conflictName)
+	If ConflictControl != ""
+		
+		If ConflictName != ""
+			ConflictName = "(" + ConflictName + ")"
+		EndIf
+
+		Return ShowMessage("$LPO_KeyMapConflictMessage_{" + ConflictControl + "}{" + ConflictName + "}", True)		
+	EndIf
+	Return True
+EndFunction
+
+String Function GetCustomControl(int keyCode)
+	If keyCode == LicenseStatusKey
+		Return "$LPO_LicenseStatusKey"
+	EndIf
+EndFunction
+
+String Function GetModState()
+	if Licenses_State.GetValue() == 1
+		return "$LPO_Licenses_StateInitialized"
+	elseIf Licenses_State.GetValue() == 0
+		return "$LPO_Licenses_StateInitialize"
+	elseIf Licenses_State.GetValue() == -1
+		if bmlUtility.Licenses_CachedState
+			return "$LPO_Licenses_StateTerminating"
+		else
+			return "$LPO_Licenses_StateInitializing"
+		endIf
+	else
+		return "$LPO_Licenses_StateErrored" ; function default
+	endIf
+EndFunction
+
+String Function GetBoolString(Bool varb, String id = "")
+	if varb
+		if id
+			return "$LPO_Enabled{" + id + "}"
+		endIf
+		return "$LPO_Enabled"
+	else
+		return "$LPO_Disabled"
+	endIf
+EndFunction
+
+String Function GetCurrentTerritoryString()
+	If bmlUtility.enforcementLocIndex == -1
+		Return "$LPO_Unknown"
+	Else
+		Return bmlUtility.BM_Holds.GetAt(bmlUtility.enforcementLocIndex).GetName()
+	EndIf
+EndFunction
+
+Int Function AddFeatureState(String DisplayName, int ID, Bool FeatureFlag, Bool StateFlag, Float ExpirationTime, Float CooldownTime)
+	String DisplayState
+	if FeatureFlag
+		if !licenses.LicenseEnforcementLocs[ID].HasForm(bmlUtility.enforcementLoc)
+			DisplayState = "$LPO_Unnecessary"
+		elseIf StateFlag
+			DisplayState = "$LPO_Valid"
+		else
+			DisplayState = "$LPO_Invalid"
+		endIf
+	endIf
+	if DisplayState
+		AddTextOption(DisplayName, DisplayState)
+		if ExpirationTime != -1.0
+			if ExpirationTime == -2.0
+				AddTextOption("$LPO_ExpirationTime_DNE", "")
+			else
+				AddTextOption("$LPO_ExpirationTime{" + Math.ceiling(24.0 * (ExpirationTime - GameDaysPassed.GetValue())) + "}", "")
+			endIf
+		elseIf CooldownTime != -1.0
+			AddTextOption("$LPO_CooldownTime{" + Math.ceiling(24.0 * (CooldownTime - GameDaysPassed.GetValue())) + "}", "")
+		else
+			AddEmptyOption()
+		endIf
+		return 1
+	endIf
+	return 0
+EndFunction
+
+; ----------------------------------------
+
 Event OnVersionUpdate(int version)
 	if (CurrentVersion != 0) && (version > CurrentVersion)
 		bmlUtility.LogTrace("Found LPO MCM version " + GetVersion(), true)
@@ -235,19 +319,6 @@ Event OnUpdate()
 	VersionUpdate()
 	bmlUtility.LogTrace("Finished update cycle.", true)
 EndEvent
-
-Function VersionUpdate()
-	if CheckVersionConflict()
-		if ConfigWarn && MessageConfigWarn.Show() == 0
-			bmlUtility.ResetMCM()
-			return
-		else
-			bmlUtility.LogNotification("Detected potential config version conflict.", true)
-		endIf
-	endIf
-	OnConfigInit()
-	bmlUtility.LogNotification("Updated internal configuration for " + GetModVersion(), true)
-EndFunction
 
 Event OnConfigInit()
 	sellerList = new string[3]
@@ -314,392 +385,531 @@ Event OnConfigClose()
 	endIf
 EndEvent
 
-String Function GetModState()
-	if Licenses_State.GetValue() == 1
-		return "$LPO_Licenses_StateInitialized"
-	elseIf Licenses_State.GetValue() == 0
-		return "$LPO_Licenses_StateInitialize"
-	elseIf Licenses_State.GetValue() == -1
-		if bmlUtility.Licenses_CachedState
-			return "$LPO_Licenses_StateTerminating"
-		else
-			return "$LPO_Licenses_StateInitializing"
-		endIf
-	else
-		return "$LPO_Licenses_StateErrored" ; function default
-	endIf
-EndFunction
-
 Event OnPageReset(string page)
-	GoToState("")
-	if Licenses_State.GetValue() != 1 || (page == "$LPO_Pages0")
-		ShowPage0()
-	elseIf (page == "")
-		ShowPageSplash()
-    elseIf (page == "$LPO_Pages1")
-		ShowPage1()
-    elseIf (page == "$LPO_Pages2")
-		ShowPage2()
-	elseIf (page == "$LPO_Pages3")
-		ShowPage3()
-	elseIf (page == "$LPO_Pages4")
-		ShowPage4()
-    elseIf (page == "$LPO_Pages5")
-		ShowPage5()
-	elseIf (page == "$LPO_Pages6")
-		ShowPage6()
-	elseIf (page == "$LPO_Pages7")
-		ShowPage7()
-	elseIf (page == "$LPO_Pages8")
-		ShowPage8()
+	OID_Cache = new Int[128]
+	OID_Index = 0
+	if Licenses_State.GetValue() != 1
+		GoToState("PageST_0")
+	elseIf page
+		GoToState("PageST_" + (Pages.Find(page) as string))
     endIf
+	BuildPage()
 EndEvent
 
-String Function GetCurrentTerritoryString()
-	If bmlUtility.enforcementLocIndex == -1
-		Return "$LPO_Unknown"
-	Else
-		Return bmlUtility.BM_Holds.GetAt(bmlUtility.enforcementLocIndex).GetName()
-	EndIf
-EndFunction
-Int Function AddFeatureState(String DisplayName, int ID, Bool FeatureFlag, Bool StateFlag, Float ExpirationTime, Float CooldownTime)
-	String DisplayState
-	if FeatureFlag
-		if !licenses.LicenseEnforcementLocs[ID].HasForm(bmlUtility.enforcementLoc)
-			DisplayState = "$LPO_Unnecessary"
-		elseIf StateFlag
-			DisplayState = "$LPO_Valid"
-		else
-			DisplayState = "$LPO_Invalid"
+; ----------------------------------------
+
+State PageST_Splash
+	Event OnBeginState()
+		BuildPage()
+	EndEvent
+	Function BuildPage()
+		SetCursorFillMode(LEFT_TO_RIGHT)
+		SetTitleText("$LPO_Monitor")
+		AddHeaderOption("$LPO_LicenseStatuses")
+		AddTextOption("$LPO_Territory", GetCurrentTerritoryString())
+		Int iSplashFlag
+		int i = 0
+		bool[] LicenseFeatureArr = GetLicenseFeatureArr(self)
+		bool[] hasLicenseArr = GetHasLicenseArr(licenses)
+		float[] ExpirationTimeArr = GetExpirationTimeArr(licenses)
+		float[] CooldownTimeArr = GetCooldownTimeArr(licenses)
+		while i < bmlUtility.LicenseMID.Length
+			iSplashFlag += AddFeatureState(bmlUtility.LicenseMID[i], i, LicenseFeatureArr[i], hasLicenseArr[i], ExpirationTimeArr[i], CooldownTimeArr[i])
+			i += 1
+		endWhile
+
+		if iSplashFlag == 0
+			AddTextOption("$LPO_Splash_Empty", "", OPTION_FLAG_DISABLED)
 		endIf
-	endIf
-	if DisplayState
-		AddTextOption(DisplayName, DisplayState)
-		if ExpirationTime != -1.0
-			if ExpirationTime == -2.0
-				AddTextOption("$LPO_ExpirationTime_DNE", "")
-			else
-				AddTextOption("$LPO_ExpirationTime{" + Math.ceiling(24.0 * (ExpirationTime - GameDaysPassed.GetValue())) + "}", "")
-			endIf
-		elseIf CooldownTime != -1.0
-			AddTextOption("$LPO_CooldownTime{" + Math.ceiling(24.0 * (CooldownTime - GameDaysPassed.GetValue())) + "}", "")
-		else
-			AddEmptyOption()
-		endIf
-		return 1
-	endIf
-	return 0
-EndFunction
-Function ShowPageSplash()
-	SetCursorFillMode(LEFT_TO_RIGHT)
-	SetTitleText("$LPO_Monitor")
-	AddHeaderOption("$LPO_LicenseStatuses")
-	AddTextOption("$LPO_Territory", GetCurrentTerritoryString())
-	Int iSplashFlag 
+	EndFunction
+EndState
 
-	int i = 0
-	bool[] LicenseFeatureArr = GetLicenseFeatureArr(self)
-	bool[] hasLicenseArr = GetHasLicenseArr(licenses)
-	float[] ExpirationTimeArr = GetExpirationTimeArr(licenses)
-	float[] CooldownTimeArr = GetCooldownTimeArr(licenses)
-	while i < bmlUtility.LicenseMID.Length
-		iSplashFlag += AddFeatureState(bmlUtility.LicenseMID[i], i, LicenseFeatureArr[i], hasLicenseArr[i], ExpirationTimeArr[i], CooldownTimeArr[i])
-		i += 1
-	endWhile
-
-	if iSplashFlag == 0
-		AddTextOption("$LPO_Splash_Empty", "", OPTION_FLAG_DISABLED)
-	endIf
-EndFunction
-Function ShowPage0()
-	SetCursorFillMode(TOP_TO_BOTTOM)
-	SetTitleText("$LPO_Pages0")
-	AddHeaderOption("$LPO_Setup")
-	AddTextOptionST("Licenses_StateST", "$LPO_Licenses_State", GetModState())
-	AddEmptyOption()
-	AddHeaderOption("$LPO_ConfigurationFile")
-	AddTextOptionST("exportConfigST", "$LPO_exportConfig", "", (Licenses_State.GetValue() != 1) as int)
-	AddTextOptionST("importConfigST", "$LPO_importConfig", "", (Licenses_State.GetValue() != 1) as int)
-	SetCursorPosition(1)
-	AddHeaderOption("")
-	AddTextOption("$LPO_ModVersion", GetModVersion(), OPTION_FLAG_DISABLED)
-	AddTextOption("$LPO_Version", GetVersion(), OPTION_FLAG_DISABLED)
-	if bmlInit.CheckHardDependencies(self)
-		AddTextOption("$LPO_DependencyCheck", "$LPO_Safe", OPTION_FLAG_DISABLED)
-	else
-		AddTextOption("$LPO_DependencyCheck", "$LPO_Failed", OPTION_FLAG_DISABLED)
-	endIf
-	if Licenses_State.GetValue() != 1
-		AddTextOption("$LPO_ExceptionState", "/", OPTION_FLAG_DISABLED)
-	ElseIf bmlUtility.IsExceptionState()
-		AddTextOption("$LPO_ExceptionState", "$LPO_Active", OPTION_FLAG_DISABLED)
-	else
-		AddTextOption("$LPO_ExceptionState", "$LPO_Inactive", OPTION_FLAG_DISABLED)
-	endIf
-EndFunction
-Function ShowPage1()
-	SetCursorFillMode(TOP_TO_BOTTOM)
-	AddHeaderOption("$LPO_BasicSettings")
-	AddToggleOptionST("isKinkyDialogueFeatureEnabledST", "$LPO_isKinkyDialogueFeatureEnabled", isKinkyDialogueFeatureEnabled)
-	AddToggleOptionST("isCheckIntervalFeatureEnabledST", "$LPO_isCheckIntervalFeatureEnabled", isCheckIntervalFeatureEnabled)
-	AddSliderOptionST("checkIntervalST", "$LPO_checkInterval", checkInterval, "{0} second(s)", (!isCheckIntervalFeatureEnabled) as int)
-	AddToggleOptionST("isCheckLOSFeatureEnabledST", "$LPO_isCheckLOSFeatureEnabled", isCheckLOSFeatureEnabled)
-	AddSliderOptionST("BM_WICommentChanceST", "$LPO_BM_WICommentChance", BM_WICommentChance.GetValue(), "{0}%")
-	AddEmptyOption()
-	AddHeaderOption("$LPO_AdditionalSettings")
-	AddSliderOptionST("LicenseLimitST", "$LPO_LicenseLimit", LicenseLimit, "{0}")
-	AddSliderOptionST("LicenseCooldownST", "$LPO_LicenseCooldown", LicenseCooldown, "{0} day(s)")
-	AddToggleOptionST("LicenseRenewalST", "$LPO_LicenseRenewal", LicenseRenewal)
-	AddSliderOptionST("LicenseEnforcerCountST", "$LPO_LicenseEnforcerCount", LicenseEnforcerCount, "{0}")
-	AddToggleOptionST("thaneImmunityUniversalST", "$LPO_thaneImmunityUniversal", thaneImmunityUniversal)
-	AddMenuOptionST("licenseSellerST", "$LPO_licenseSeller", sellerList[licenseSellerFaction])
-	AddSliderOptionST("LifetimeMultiplierST", "$LPO_LifetimeMultiplier", LifetimeMultiplier, "{1}x")
-	AddToggleOptionST("ValidateEquipmentTradeST", "$LPO_ValidateEquipmentTrade", ValidateEquipmentTrade)
-	AddToggleOptionST("isWaterDamageEnabledST", "$LPO_isWaterDamageEnabled", isWaterDamageEnabled)
-	
-	SetCursorPosition(1)
-	AddHeaderOption("$LPO_Filters")
-	AddToggleOptionST("isLimitToCityEnabledST", "$LPO_isLimitToCityEnabled", isLimitToCityEnabled)
-	AddToggleOptionST("isLimitToTownEnabledST", "$LPO_isLimitToTownEnabled", isLimitToTownEnabled)
-	AddToggleOptionST("isLimitToCitySpaceEnabledST", "$LPO_isLimitToCitySpaceEnabled", isLimitToCitySpaceEnabled)
-	AddToggleOptionST("BM_isMaleGuardEnabledST", "$LPO_BM_isMaleGuardEnabled", BM_isMaleGuardEnabled.GetValue() as bool)
-	AddToggleOptionST("BM_isFemaleGuardEnabledST", "$LPO_BM_isFemaleGuardEnabled", BM_isFemaleGuardEnabled.GetValue() as bool)
-	AddEmptyOption()
-	AddHeaderOption("$LPO_Punishments")
-	AddSliderOptionST("FineBaseST", "$LPO_FineBase", FineBase, "{0} gold")
-	AddSliderOptionST("FinePercentageST", "$LPO_FinePercentage", FinePercentage, "{1}%")
-	AddToggleOptionST("fineAddsToBountyST", "$LPO_fineAddsToBounty", fineAddsToBounty)
-	AddToggleOptionST("isConfiscateFeatureEnabledST", "$LPO_isConfiscateFeatureEnabled", isConfiscateFeatureEnabled)
-	AddToggleOptionST("isConfiscateInventoryFeatureEnabledST", "$LPO_isConfiscateInventoryFeatureEnabled", isConfiscateInventoryFeatureEnabled, (!isConfiscateFeatureEnabled) as int)
-EndFunction
-Function ShowPage2()
-	SetCursorFillMode(LEFT_TO_RIGHT)
-	AddHeaderOption("$LPO_ArmorLicense")
-	AddTextOptionST("isArmorLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isArmorLicenseFeatureEnabled))
-	AddSliderOptionST("BM_ArmorCostST", "$LPO_BM_ArmorCost", BM_ArmorCost.getValue(), "{0} gold")
-	AddSliderOptionST("BM_ArmorDurationST", "$LPO_BM_ArmorDuration", BM_ArmorDuration.getValue(), "{0} day(s)")
-	AddToggleOptionST("ALClothingImmunityST", "$LPO_ALClothingImmunity", ALClothingImmunity)
-	AddEmptyOption()
-	AddEmptyOption()
-	AddEmptyOption()
-	AddHeaderOption("$LPO_BikiniLicense")
-	AddMenuOptionST("isBikiniLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isBikiniLicenseFeatureEnabled, isBikiniLicenseFeatureEnabled))
-	AddSliderOptionST("BM_BikiniCostST", "$LPO_BM_BikiniCost", BM_BikiniCost[0].getValue(), "{0} gold")
-	AddSliderOptionST("BM_BikiniDurationST", "$LPO_BM_BikiniDuration", BM_BikiniDuration[0].getValue(), "{0} day(s)")
-	AddToggleOptionST("isBikiniArmorFeatureEnabledST", "$LPO_isBikiniArmorFeatureEnabled", isBikiniArmorFeatureEnabled)
-	AddToggleOptionST("isBikiniClothingFeatureEnabledST", "$LPO_isBikiniClothingFeatureEnabled", isBikiniClothingFeatureEnabled)
-	AddEmptyOption()
-	AddEmptyOption()
-	AddHeaderOption("$LPO_ClothingLicense")
-	AddTextOptionST("isClothingLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isClothingLicenseFeatureEnabled))
-	AddSliderOptionST("BM_ClothingCostST", "$LPO_BM_ClothingCost", BM_ClothingCost.getValue(), "{0} gold")
-	AddSliderOptionST("BM_ClothingDurationST", "$LPO_BM_ClothingDuration", BM_ClothingDuration.getValue(), "{0} day(s)")
-	AddEmptyOption()
-	AddEmptyOption()
-	AddHeaderOption("$LPO_MagicLicense")
-	AddTextOptionST("isMagicLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isMagicLicenseFeatureEnabled))
-	AddSliderOptionST("BM_MagicCostST", "$LPO_BM_MagicCost", BM_MagicCost.getValue(), "{0} gold")
-	AddSliderOptionST("BM_MagicDurationST", "$LPO_BM_MagicDuration", BM_MagicDuration.getValue(), "{0} day(s)")
-	AddToggleOptionST("isEnchantedArmorFeatureEnabledST", "$LPO_isEnchantedArmorFeatureEnabled", isEnchantedArmorFeatureEnabled)
-	AddToggleOptionST("isEnchantedClothingFeatureEnabledST", "$LPO_isEnchantedClothingFeatureEnabled", isEnchantedClothingFeatureEnabled)
-	AddToggleOptionST("isEnchantedJewelryFeatureEnabledST", "$LPO_isEnchantedJewelryFeatureEnabled", isEnchantedJewelryFeatureEnabled)
-	AddToggleOptionST("isEnchantedWeaponryFeatureEnabledST", "$LPO_isEnchantedWeaponryFeatureEnabled", isEnchantedWeaponryFeatureEnabled)
-	AddMenuOptionST("NullifyMagickaSourceST", "$LPO_NullifyMagickaSource", NullifyMagickaSourceList[NullifyMagickaSource])
-	AddToggleOptionST("NullifyMagickaEnforceST", "$LPO_NullifyMagickaEnforce", NullifyMagickaEnforce, (!(NullifyMagickaSource as bool)) as int)
-	AddEmptyOption()
-	AddEmptyOption()
-	AddHeaderOption("$LPO_WeaponLicense")
-	AddTextOptionST("isWeaponLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isWeaponLicenseFeatureEnabled))
-	AddSliderOptionST("BM_WeaponCostST", "$LPO_BM_WeaponCost", BM_WeaponCost.getValue(), "{0} gold")
-	AddSliderOptionST("BM_WeaponDurationST", "$LPO_BM_WeaponDuration", BM_WeaponDuration.getValue(), "{0} day(s)")
-	AddToggleOptionST("isWeaponAmmoFeatureEnabledST", "$LPO_isWeaponAmmoFeatureEnabled", isWeaponAmmoFeatureEnabled)
-EndFunction
-Function ShowPage3()
-	SetCursorFillMode(LEFT_TO_RIGHT)
-	AddHeaderOption("$LPO_CraftingLicense")
-	AddTextOptionST("isCraftingLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isCraftingLicenseFeatureEnabled))
-	AddSliderOptionST("BM_CraftingCostST", "$LPO_BM_CraftingCost", BM_CraftingCost.getValue(), "{0} gold")
-	AddSliderOptionST("BM_CraftingDurationST", "$LPO_BM_CraftingDuration", BM_CraftingDuration.getValue(), "{0} day(s)")
-	AddEmptyOption()
-	AddEmptyOption()
-	AddHeaderOption("$LPO_TradingLicense")
-	AddTextOptionST("isTradingLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isTradingLicenseFeatureEnabled))
-	AddSliderOptionST("BM_TradingCostST", "$LPO_BM_TradingCost", BM_TradingCost.getValue(), "{0} gold")
-	AddSliderOptionST("BM_TradingDurationST", "$LPO_BM_TradingDuration", BM_TradingDuration.getValue(), "{0} day(s)")
-	AddEmptyOption()
-	AddEmptyOption()
-	AddHeaderOption("$LPO_CurfewExemption")
-	AddTextOptionST("isCurfewExemptionFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isCurfewExemptionFeatureEnabled))
-	AddSliderOptionST("BM_CurfewCostST", "$LPO_BM_CurfewCost", BM_CurfewCost.getValue(), "{0} gold")
-	AddSliderOptionST("BM_CurfewDurationST", "$LPO_BM_CurfewDuration", BM_CurfewDuration.getValue(), "{0} day(s)")
-	AddSliderOptionST("BM_CurfewStartST", "$LPO_BM_CurfewStart", BM_CurfewStart.getValue(), "{0}:00")
-	AddSliderOptionST("BM_CurfewEndST", "$LPO_BM_CurfewEnd", BM_CurfewEnd.getValue(), "{0}:00")
-	AddEmptyOption()
-	AddEmptyOption()
-	AddHeaderOption("$LPO_TravelPermit")
-	AddTextOptionST("isTravelPermitFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isTravelPermitFeatureEnabled))
-	AddSliderOptionST("BM_TravelCostST", "$LPO_BM_TravelCost", BM_TravelCost.getValue(), "{0} gold")
-	AddSliderOptionST("BM_TravelDurationST", "$LPO_BM_TravelDuration", BM_TravelDuration.getValue(), "{0} day(s)")
-	AddToggleOptionST("BM_FollowerMaleST", "$LPO_BM_FollowerMale", BM_FollowerMale.GetValue() as bool)
-	AddToggleOptionST("BM_FollowerFemaleST", "$LPO_BM_FollowerFemale", BM_FollowerFemale.GetValue() as bool)
-	AddEmptyOption()
-	AddEmptyOption()
-	AddHeaderOption("$LPO_Insurance")
-	AddTextOptionST("isInsuranceFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isInsuranceFeatureEnabled))
-	AddSliderOptionST("BM_InsuranceCostBaseST", "$LPO_BM_InsuranceCostBase", BM_InsuranceCostBase, "{0} gold")
-	AddSliderOptionST("BM_InsuranceDurationST", "$LPO_BM_InsuranceDuration", BM_InsuranceDuration.getValue(), "{0} day(s)")
-	AddTextOptionST("insuranceMisbehaviourMonitorST", "$LPO_MisbehaviourMultiplier", licenses.insuranceMisbehaviourMultiplier + "x")
-	AddEmptyOption()
-	AddTextOptionST("insurancePopularityMonitorST", "$LPO_PopularityMultiplier", licenses.insurancePopularityMultiplier + "x")
-	AddEmptyOption()
-	AddToggleOptionST("invertPopularityMultiplierST", "$LPO_invertPopularityMultiplier", invertPopularityMultiplier)
-	AddEmptyOption()
-	AddToggleOptionST("thaneImmunityInsuranceST", "$LPO_thaneImmunityInsurance", thaneImmunityInsurance)
-EndFunction
-Function ShowPage4()
-	SetCursorFillMode(LEFT_TO_RIGHT)
-	AddHeaderOption("$LPO_WhoreLicense")
-	AddTextOptionST("isWhoreLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isWhoreLicenseFeatureEnabled))
-	AddSliderOptionST("BM_WhoreCostST", "$LPO_BM_WhoreCost", BM_WhoreCost.getValue(), "{0} gold")
-	AddSliderOptionST("BM_WhoreDurationST", "$LPO_BM_WhoreDuration", BM_WhoreDuration.getValue(), "{0} day(s)")
-	AddEmptyOption()
-	AddEmptyOption()
-	AddHeaderOption("$LPO_CollarExemption")
-	AddTextOptionST("isCollarExemptionFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isCollarExemptionFeatureEnabled), (!DeviousDevices_State) as int)
-	AddSliderOptionST("BM_CollarCostST", "$LPO_BM_CollarCost", BM_CollarCost.getValue(), "{0} gold", (!DeviousDevices_State) as int)
-	AddSliderOptionST("BM_CollarDurationST", "$LPO_BM_CollarDuration", BM_CollarDuration.getValue(), "{0} day(s)", (!DeviousDevices_State) as int)
-EndFunction
-Function ShowPage5()
-	SetCursorFillMode(LEFT_TO_RIGHT)
-	AddHeaderOption("$LPO_GlobalBasis")
-	AddHeaderOption("$LPO_TerritorialBasis")
-
-	EnforcementBasisOID = new Int[128]
-	Int i = 0
-	While i < bmlUtility.LicenseMID.Length
-		EnforcementBasisOID[i] = AddTextOption(bmlUtility.LicenseMID[i], "&gt;", ((TerritorialBasis[i]) as int) * 2)
-		EnforcementBasisOID[i + 64] = AddTextOption(bmlUtility.LicenseMID[i], "", ((!TerritorialBasis[i]) as int) * 2)
-		i += 1
-	EndWhile
-	GoToState("EnforcementBasisST")
-EndFunction
-Function ShowPage6()
-	SetCursorFillMode(LEFT_TO_RIGHT)
-
-	SlotFilteringOID = new Int[32]
-	Int i = 0
-	While i < SlotFilteringOID.Length
-		SlotFilteringOID[i] = AddToggleOption("$LPO_EquipmentSlot-" + (i + 30), ArmorSlotArray[i] == (i + 30))
-		Armor OccupiedItem = licenses.PlayerActorRef.GetEquippedArmorInSlot(ArmorSlotArray[i])
-		if OccupiedItem && OccupiedItem.GetName() != ""
-			AddTextOption("$LPO_EquipmentSlotOccupiedItem_{" + OccupiedItem.GetName() + "}", "", OPTION_FLAG_DISABLED)
-		else
-			AddEmptyOption()
-		endIf
-		i += 1
-	EndWhile
-	GoToState("SlotFilteringST")
-EndFunction
-Function ShowPage7()
-	SetCursorFillMode(TOP_TO_BOTTOM)
-	if !DeviousDevices_State && !SlaveTats_State
-		AddTextOption("$LPO_Integrations_Empty", "", OPTION_FLAG_DISABLED)
-	endIf
-
-	if DeviousDevices_State
-		AddHeaderOption("$LPO_DeviousDevices")
-		AddToggleOptionST("equipDDOnViolationST", "$LPO_equipDDOnViolation", equipDDOnViolation)
-		AddSliderOptionST("ddEquipChanceST", "$LPO_ddEquipChance", ddEquipChance, "{0}%", (!equipDDOnViolation) as int)
-		AddMenuOptionST("ddFilterST", "$LPO_ddFilter", ddFilterList[ddFilter])
-	endIf
-
-	SetCursorPosition(1)
-
-	if SlaveTats_State
-		AddHeaderOption("$LPO_SlaveTats")
-		AddToggleOptionST("ShowCurseTattoosST", "$LPO_ShowCurseTattoos", ShowCurseTattoos)
-		AddColorOptionST("Curse_ColorST", "$LPO_Curse_Color", Curse_Color, (!ShowCurseTattoos) as int)
-		AddColorOptionST("Curse_GlowST", "$LPO_Curse_Glow", Curse_Glow, (!ShowCurseTattoos) as int)
-		AddSliderOptionST("Curse_AlphaST", "$LPO_Curse_Alpha", Curse_Alpha, "{1}", (!ShowCurseTattoos) as int)
-		AddToggleOptionST("Curse_NeckST", "$LPO_Curse_Neck", Curse_Neck, (!ShowCurseTattoos) as int)
-		AddToggleOptionST("Curse_TorsoST", "$LPO_Curse_Torso", Curse_Torso, (!ShowCurseTattoos) as int)
-		AddToggleOptionST("Curse_ArmsST", "$LPO_Curse_Arms", Curse_Arms, (!ShowCurseTattoos) as int)
-		AddToggleOptionST("Curse_LegsST", "$LPO_Curse_Legs", Curse_Legs, (!ShowCurseTattoos) as int)
-		AddToggleOptionST("Curse_ReduceSlotUsageST", "$LPO_Curse_ReduceSlotUsage", Curse_ReduceSlotUsage, (!ShowCurseTattoos) as int)
-	endIf
-EndFunction
-Function ShowPage8()
-	SetCursorFillMode(TOP_TO_BOTTOM)
-	AddHeaderOption("$LPO_DebugFunctions")
-	AddTextOptionST("RefreshFeaturesST", "$LPO_RefreshFeatures", "")
-	AddTextOptionST("RefreshStatusST", "$LPO_RefreshStatus", "")
-	if SlaveTats_State
-		AddTextOptionST("RefreshTattoosST", "$LPO_RefreshTattoos", "")
-	endIf
-	AddTextOptionST("ResetMenuST", "$LPO_ResetMenu", "")
-	AddEmptyOption()
-	AddHeaderOption("$LPO_Hotkeys")
-	AddKeyMapOptionST("LicenseStatusKeyST", "$LPO_LicenseStatusKey", LicenseStatusKey)
-	AddEmptyOption()
-	AddHeaderOption("$LPO_AdvancedSettings")
-	AddToggleOptionST("GameMessageST", "$LPO_GameMessage", GameMessage)
-	AddToggleOptionST("LogNotificationST", "$LPO_LogNotification", LogNotification)
-	AddToggleOptionST("LogTraceST", "$LPO_LogTrace", LogTrace)
-	AddToggleOptionST("ConfigWarnST", "$LPO_ConfigWarn", ConfigWarn)
-	AddToggleOptionST("allowJailQuestNodesST", "$LPO_allowJailQuestNodes", allowJailQuestNodes)
-	AddSliderOptionST("standardEventDelayST", "$LPO_standardEventDelay", standardEventDelay, "{0} seconds")
-
-	SetCursorPosition(1)
-	AddHeaderOption("$LPO_HardDependencies")
-	AddTextOption("$LPO_PapyrusExtender_State", PapyrusExtender_Status)
-	AddTextOption("$LPO_PapyrusUtil_State", PapyrusUtil_Status)
-	AddTextOption("$LPO_ScrabsPapyrusExtender_State", ScrabsPapyrusExtender_Status)
-	AddEmptyOption()
-	AddHeaderOption("$LPO_SoftDependencies")
-	AddTextOption("$LPO_DeviousDevices_State", DeviousDevices_Status, (!DeviousDevices_State) as int)
-	AddTextOption("$LPO_DeviousFollowers_State", DeviousFollowers_Status, (!DeviousFollowers_State) as int)
-	AddTextOption("$LPO_PrisonOverhaulPatched_State", PrisonOverhaulPatched_Status, (!PrisonOverhaulPatched_State) as int)
-	AddTextOption("$LPO_SexLabAroused_State", SexLabAroused_Status, (!SexLabAroused_State) as int)
-	AddTextOption("$LPO_SlaveTats_State", SlaveTats_Status, (!SlaveTats_State) as int)
-	if DeviousInterests_State || OStim_State || PrisonAlternative_State || SexLab_State || SimpleSlavery_State
+State PageST_0
+	Function BuildPage()
+		SetCursorFillMode(TOP_TO_BOTTOM)
+		SetTitleText("$LPO_Pages0")
+		AddHeaderOption("$LPO_Setup")
+		OID_Cache[0] = AddTextOption("$LPO_Licenses_State", GetModState())
 		AddEmptyOption()
-		AddHeaderOption("$LPO_Compatibility")
-		if DeviousInterests_State
-			AddTextOption("$LPO_DeviousInterests_State", DeviousInterests_Status)
+		AddHeaderOption("$LPO_ConfigurationFile")
+		OID_Cache[1] = AddTextOption("$LPO_exportConfig", "", (Licenses_State.GetValue() != 1) as int)
+		OID_Cache[2] = AddTextOption("$LPO_importConfig", "", (Licenses_State.GetValue() != 1) as int)
+		SetCursorPosition(1)
+		AddHeaderOption("")
+		AddTextOption("$LPO_ModVersion", GetModVersion(), OPTION_FLAG_DISABLED)
+		AddTextOption("$LPO_Version", GetVersion(), OPTION_FLAG_DISABLED)
+		if bmlInit.CheckHardDependencies(self)
+			AddTextOption("$LPO_DependencyCheck", "$LPO_Safe", OPTION_FLAG_DISABLED)
+		else
+			AddTextOption("$LPO_DependencyCheck", "$LPO_Failed", OPTION_FLAG_DISABLED)
 		endIf
-		if OStim_State
-			AddTextOption("$LPO_OStim_State", OStim_Status)
+		if Licenses_State.GetValue() != 1
+			AddTextOption("$LPO_ExceptionState", "/", OPTION_FLAG_DISABLED)
+		ElseIf bmlUtility.IsExceptionState()
+			AddTextOption("$LPO_ExceptionState", "$LPO_Active", OPTION_FLAG_DISABLED)
+		else
+			AddTextOption("$LPO_ExceptionState", "$LPO_Inactive", OPTION_FLAG_DISABLED)
 		endIf
-		if PrisonAlternative_State
-			AddTextOption("$LPO_PrisonAlternative_State", PrisonAlternative_Status)
-		endIf
-		if SexLab_State
-			AddTextOption("$LPO_SexLab_State", SexLab_Status)
-		endIf
-		if SimpleSlavery_State
-			AddTextOption("$LPO_SimpleSlavery_State", SimpleSlavery_Status)
-		endIf
-	endIf
-EndFunction
+	EndFunction
+	Event OnOptionSelect(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 0
+			if Licenses_State.GetValue() == 0
+				Licenses_State.SetValue(-1.0)
+				SetTextOptionValue(OptionID, "$LPO_Licenses_StateInitializing")
+				ShowMessage("$LPO_Licenses_StateMessageInitialize1", false)
+				StartupLicenses()
+			elseIf Licenses_State.GetValue() == 1
+				if ShowMessage("$LPO_Licenses_StateMessageShutdown1")
+					Licenses_State.SetValue(-1.0)
+					SetTextOptionValue(OptionID, "$LPO_Licenses_StateTerminating")
+					ShutdownLicenses()
+					SessionModified = false
+					ForcePageReset()
+				endIf
+			endIf
+		ElseIf OID_Index == 1
+			SetTextOptionValue(OptionID, "$LPO_Processing")
+			if exportConfig()
+				SetTextOptionValue(OptionID, "$LPO_Done")
+			else
+				SetTextOptionValue(OptionID, "$LPO_Errored")
+			endIf
+		ElseIf OID_Index == 2
+			SetTextOptionValue(OptionID, "$LPO_Processing")
+			if importConfig()
+				SetTextOptionValue(OptionID, "$LPO_Done")
+			else
+				SetTextOptionValue(OptionID, "$LPO_Errored")
+			endIf
+		EndIf
+	EndEvent
+	Event OnOptionHighlight(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 0
+			if Licenses_State.GetValue() == 1
+				SetInfoText("$LPO_Licenses_StateHighlight")
+			endIf
+		EndIf
+	EndEvent
+EndState
 
-state EnforcementBasisST
+State PageST_1
+	Function BuildPage()
+		SetCursorFillMode(TOP_TO_BOTTOM)
+		AddHeaderOption("$LPO_BasicSettings")
+		OID_Cache[0] = AddToggleOption("$LPO_isKinkyDialogueFeatureEnabled", isKinkyDialogueFeatureEnabled)
+		OID_Cache[1] = AddToggleOption("$LPO_isCheckIntervalFeatureEnabled", isCheckIntervalFeatureEnabled)
+		OID_Cache[2] = AddSliderOption("$LPO_checkInterval", checkInterval, "{0} second(s)", (!isCheckIntervalFeatureEnabled) as int)
+		OID_Cache[3] = AddToggleOption("$LPO_isCheckLOSFeatureEnabled", isCheckLOSFeatureEnabled)
+		OID_Cache[4] = AddSliderOption("$LPO_BM_WICommentChance", BM_WICommentChance.GetValue(), "{0}%")
+		AddEmptyOption()
+		AddHeaderOption("$LPO_AdditionalSettings")
+		OID_Cache[5] = AddSliderOption("$LPO_LicenseLimit", LicenseLimit, "{0}")
+		OID_Cache[6] = AddSliderOption("$LPO_LicenseCooldown", LicenseCooldown, "{0} day(s)")
+		OID_Cache[7] = AddToggleOption("$LPO_LicenseRenewal", LicenseRenewal)
+		OID_Cache[8] = AddSliderOption("$LPO_LicenseEnforcerCount", LicenseEnforcerCount, "{0}")
+		OID_Cache[9] = AddToggleOption("$LPO_thaneImmunityUniversal", thaneImmunityUniversal)
+		OID_Cache[10] = AddMenuOption("$LPO_licenseSeller", sellerList[licenseSellerFaction])
+		OID_Cache[11] = AddSliderOption("$LPO_LifetimeMultiplier", LifetimeMultiplier, "{1}x")
+		OID_Cache[12] = AddToggleOption("$LPO_ValidateEquipmentTrade", ValidateEquipmentTrade)
+		OID_Cache[13] = AddToggleOption("$LPO_isWaterDamageEnabled", isWaterDamageEnabled)
+		SetCursorPosition(1)
+		AddHeaderOption("$LPO_Filters")
+		OID_Cache[14] = AddToggleOption("$LPO_isLimitToCityEnabled", isLimitToCityEnabled)
+		OID_Cache[15] = AddToggleOption("$LPO_isLimitToTownEnabled", isLimitToTownEnabled)
+		OID_Cache[16] = AddToggleOption("$LPO_isLimitToCitySpaceEnabled", isLimitToCitySpaceEnabled)
+		OID_Cache[17] = AddToggleOption("$LPO_BM_isMaleGuardEnabled", BM_isMaleGuardEnabled.GetValue() as bool)
+		OID_Cache[18] = AddToggleOption("$LPO_BM_isFemaleGuardEnabled", BM_isFemaleGuardEnabled.GetValue() as bool)
+		AddEmptyOption()
+		AddHeaderOption("$LPO_Punishments")
+		OID_Cache[19] = AddSliderOption("$LPO_FineBase", FineBase, "{0} gold")
+		OID_Cache[20] = AddSliderOption("$LPO_FinePercentage", FinePercentage, "{1}%")
+		OID_Cache[21] = AddToggleOption("$LPO_fineAddsToBounty", fineAddsToBounty)
+		OID_Cache[22] = AddToggleOption("$LPO_isConfiscateFeatureEnabled", isConfiscateFeatureEnabled)
+		OID_Cache[23] = AddToggleOption("$LPO_isConfiscateInventoryFeatureEnabled", isConfiscateInventoryFeatureEnabled, (!isConfiscateFeatureEnabled) as int)
+	EndFunction
+	Event OnOptionSelect(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 0
+			isKinkyDialogueFeatureEnabled = !isKinkyDialogueFeatureEnabled
+			SetToggleOptionValue(OptionID, isKinkyDialogueFeatureEnabled)
+		ElseIf OID_Index == 1
+			isCheckIntervalFeatureEnabled = !isCheckIntervalFeatureEnabled
+			bmlUtility.refreshIntervalCheckFeature()
+			SetOptionFlags(OptionID, (!isCheckIntervalFeatureEnabled) as int, true)
+			SetToggleOptionValue(OptionID, isCheckIntervalFeatureEnabled)
+		ElseIf OID_Index == 3
+			isCheckLOSFeatureEnabled = !isCheckLOSFeatureEnabled
+			bmlUtility.licenseDetectionQuest.stop()
+			SetToggleOptionValue(OptionID, isCheckLOSFeatureEnabled)
+		ElseIf OID_Index == 7
+			LicenseRenewal = !LicenseRenewal
+			SetToggleOptionValue(OptionID, LicenseRenewal)
+		ElseIf OID_Index == 9
+			thaneImmunityUniversal = !thaneImmunityUniversal
+			SessionModified = true
+			SetToggleOptionValue(OptionID, thaneImmunityUniversal)
+		ElseIf OID_Index == 12
+			ValidateEquipmentTrade = !ValidateEquipmentTrade
+			SetToggleOptionValue(OptionID, ValidateEquipmentTrade)
+		ElseIf OID_Index == 13
+			isWaterDamageEnabled = !isWaterDamageEnabled
+			SetToggleOptionValue(OptionID, isWaterDamageEnabled)
+		ElseIf OID_Index == 14
+			isLimitToCityEnabled = !isLimitToCityEnabled
+			SessionModified = true
+			SetToggleOptionValue(OptionID, isLimitToCityEnabled)
+		ElseIf OID_Index == 15
+			isLimitToTownEnabled = !isLimitToTownEnabled
+			SessionModified = true
+			SetToggleOptionValue(OptionID, isLimitToTownEnabled)
+		ElseIf OID_Index == 16
+			isLimitToCitySpaceEnabled = !isLimitToCitySpaceEnabled
+			SessionModified = true
+			SetToggleOptionValue(OptionID, isLimitToCitySpaceEnabled)
+		ElseIf OID_Index == 17
+			bool value = !(BM_isMaleGuardEnabled.GetValue() as bool)
+			BM_isMaleGuardEnabled.SetValue(value as float)
+			SetToggleOptionValue(OptionID, value)
+		ElseIf OID_Index == 18
+			bool value = !(BM_isFemaleGuardEnabled.GetValue() as bool)
+			BM_isFemaleGuardEnabled.SetValue(value as float)
+			SetToggleOptionValue(OptionID, value)
+		ElseIf OID_Index == 21
+			fineAddsToBounty = !fineAddsToBounty
+			SetToggleOptionValue(OptionID, fineAddsToBounty)
+		ElseIf OID_Index == 22
+			isConfiscateFeatureEnabled = !isConfiscateFeatureEnabled
+			SetOptionFlags(OptionID, (!isConfiscateFeatureEnabled) as int, true)
+			SetToggleOptionValue(OptionID, isConfiscateFeatureEnabled)
+		ElseIf OID_Index == 23
+			isConfiscateInventoryFeatureEnabled = !isConfiscateInventoryFeatureEnabled
+			SetToggleOptionValue(OptionID, isConfiscateInventoryFeatureEnabled)
+		EndIf
+	EndEvent
+	Event OnOptionMenuOpen(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 10
+			SetMenuDialogOptions(sellerList)
+			SetMenuDialogStartIndex(licenseSellerFaction)
+			SetMenuDialogDefaultIndex(1)
+		EndIf
+	EndEvent
+	Event OnOptionMenuAccept(int OptionID, int index)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 10
+			licenseSellerFaction = index
+			bmlUtility.refreshLicenseSeller()
+			SetMenuOptionValue(OptionID, sellerList[licenseSellerFaction])
+		EndIf
+	EndEvent
+	Event OnOptionSliderOpen(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 2
+			SetSliderDialogStartValue(checkInterval)
+			SetSliderDialogDefaultValue(45.0)
+			SetSliderDialogRange(30.0, 300.0)
+			SetSliderDialogInterval(5.0)
+		ElseIf OID_Index == 4
+			SetSliderDialogStartValue(BM_WICommentChance.GetValue())
+			SetSliderDialogDefaultValue(100.0)
+			SetSliderDialogRange(0.0, 100.0)
+			SetSliderDialogInterval(1.0)
+		ElseIf OID_Index == 5
+			SetSliderDialogStartValue(LicenseLimit)
+			SetSliderDialogDefaultValue(0.0)
+			SetSliderDialogRange(0.0, bmlUtility.BM_LicenseBooks.GetSize() - 1.0)
+			SetSliderDialogInterval(1.0)
+		ElseIf OID_Index == 6
+			SetSliderDialogStartValue(LicenseCooldown)
+			SetSliderDialogDefaultValue(0.0)
+			SetSliderDialogRange(0.0, 60.0)
+			SetSliderDialogInterval(1.0)
+		ElseIf OID_Index == 8
+			SetSliderDialogStartValue(LicenseEnforcerCount)
+			SetSliderDialogDefaultValue(3.0)
+			SetSliderDialogRange(1.0, 5.0)
+			SetSliderDialogInterval(1.0)
+		ElseIf OID_Index == 11
+			SetSliderDialogStartValue(LifetimeMultiplier)
+			SetSliderDialogDefaultValue(1.0)
+			SetSliderDialogRange(1.0, 10.0)
+			SetSliderDialogInterval(0.1)
+		ElseIf OID_Index == 19
+			SetSliderDialogStartValue(FineBase)
+			SetSliderDialogDefaultValue(250.0)
+			SetSliderDialogRange(0.0, 1000.0)
+			SetSliderDialogInterval(25.0)
+		ElseIf OID_Index == 20
+			SetSliderDialogStartValue(FinePercentage)
+			SetSliderDialogDefaultValue(25.0)
+			SetSliderDialogRange(0.0, 100.0)
+			SetSliderDialogInterval(0.5)
+		EndIf
+	EndEvent
+	Event OnOptionSliderAccept(int OptionID, float value)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 2
+			checkInterval = value as int
+			bmlUtility.refreshIntervalCheckFeature()
+			SetSliderOptionValue(OptionID, checkInterval, "{0} seconds")
+		ElseIf OID_Index == 4
+			BM_WICommentChance.SetValue(value)
+			SetSliderOptionValue(OptionID, BM_WICommentChance.GetValue(), "{0}%")
+		ElseIf OID_Index == 5
+			LicenseLimit = value as int
+			bmlUtility.refreshActivationLimit()
+			SetSliderOptionValue(OptionID, LicenseLimit, "{0}")
+		ElseIf OID_Index == 6
+			LicenseCooldown = value
+			SetSliderOptionValue(OptionID, LicenseCooldown, "{0} day(s)")
+		ElseIf OID_Index == 8
+			LicenseEnforcerCount = value as int
+			bmlUtility.licenseDetectionQuest.stop()
+			SetSliderOptionValue(OptionID, LicenseEnforcerCount)
+		ElseIf OID_Index == 11
+			LifetimeMultiplier = value
+			recalculateCosts()
+			updateGlobals()
+			SetSliderOptionValue(OptionID, LifetimeMultiplier, "{1}x")
+		ElseIf OID_Index == 19
+			FineBase = value as int
+			SetSliderOptionValue(OptionID, FineBase, "{0} gold")
+		ElseIf OID_Index == 20
+			FinePercentage = value
+			SetSliderOptionValue(OptionID, FinePercentage, "{1}%")
+		EndIf
+	EndEvent
+	Event OnOptionDefault(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 2
+			checkInterval = 45.0
+			SetSliderOptionValue(OptionID, checkInterval, "{0} seconds")
+		ElseIf OID_Index == 4
+			BM_WICommentChance.SetValue(100.0)
+			SetSliderOptionValue(OptionID, BM_WICommentChance.GetValue(), "{0}%")
+		ElseIf OID_Index == 5
+			LicenseLimit = 0
+			SetSliderOptionValue(OptionID, LicenseLimit, "{0}")
+		ElseIf OID_Index == 6
+			LicenseCooldown = 0
+			SetSliderOptionValue(OptionID, LicenseCooldown, "{0} day(s)")
+		ElseIf OID_Index == 8
+			LicenseEnforcerCount = 3.0
+			SetSliderOptionValue(OptionID, LicenseEnforcerCount)
+		ElseIf OID_Index == 11
+			LifetimeMultiplier = 1.0
+			SetSliderOptionValue(OptionID, LifetimeMultiplier, "{1}x")
+		ElseIf OID_Index == 19
+			FineBase = 250
+			SetSliderOptionValue(OptionID, FineBase, "{0} gold")
+		ElseIf OID_Index == 20
+			FinePercentage = 25.0
+			SetSliderOptionValue(OptionID, FinePercentage, "{1}%")
+		EndIf
+	EndEvent
+	Event OnOptionHighlight(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 0
+			SetInfoText("$LPO_isKinkyDialogueFeatureEnabledHighlight")
+		ElseIf OID_Index == 1
+			SetInfoText("$LPO_isCheckIntervalFeatureEnabledHighlight")
+		ElseIf OID_Index == 2
+			SetInfoText("$LPO_checkIntervalHighlight")
+		ElseIf OID_Index == 3
+			SetInfoText("$LPO_isCheckLOSFeatureEnabledHighlight")
+		ElseIf OID_Index == 4
+			SetInfoText("$LPO_BM_WICommentChanceHighlight")
+		ElseIf OID_Index == 5
+			SetInfoText("$LPO_LicenseLimitHighlight")
+		ElseIf OID_Index == 6
+			SetInfoText("$LPO_LicenseCooldownHighlight")
+		ElseIf OID_Index == 7
+			SetInfoText("$LPO_LicenseRenewalHighlight")
+		ElseIf OID_Index == 8
+			SetInfoText("$LPO_LicenseEnforcerCountHighlight")
+		ElseIf OID_Index == 9
+			SetInfoText("$LPO_thaneImmunityUniversalHighlight")
+		ElseIf OID_Index == 10
+			SetInfoText("$LPO_licenseSellerHighlight")
+		ElseIf OID_Index == 11
+			SetInfoText("$LPO_LifetimeMultiplierHighlight")
+		ElseIf OID_Index == 12
+			SetInfoText("$LPO_ValidateEquipmentTradeHighlight")
+		ElseIf OID_Index == 13
+			SetInfoText("$LPO_isWaterDamageEnabledHighlight")
+		ElseIf OID_Index == 14
+			SetInfoText("$LPO_isLimitToCityEnabledHighlight")
+		ElseIf OID_Index == 15
+			SetInfoText("$LPO_isLimitToTownEnabledHighlight")
+		ElseIf OID_Index == 16
+			SetInfoText("$LPO_isLimitToCitySpaceEnabledHighlight")
+		ElseIf OID_Index == 17
+			SetInfoText("$LPO_BM_isXGuardEnabledHighlight")
+		ElseIf OID_Index == 18
+			SetInfoText("$LPO_BM_isXGuardEnabledHighlight")
+		ElseIf OID_Index == 19
+			SetInfoText("$LPO_FineBaseHighlight")
+		ElseIf OID_Index == 20
+			SetInfoText("$LPO_FinePercentageHighlight")
+		ElseIf OID_Index == 21
+			SetInfoText("$LPO_fineAddsToBountyHighlight")
+		ElseIf OID_Index == 22
+			SetInfoText("$LPO_isConfiscateFeatureEnabledHighlight")
+		ElseIf OID_Index == 23
+			SetInfoText("$LPO_isConfiscateInventoryFeatureEnabledHighlight")
+		EndIf
+	EndEvent
+EndState
+
+State PageST_2
+	Function BuildPage()
+		SetCursorFillMode(LEFT_TO_RIGHT)
+		AddHeaderOption("$LPO_ArmorLicense")
+		AddTextOptionST("isArmorLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isArmorLicenseFeatureEnabled))
+		AddSliderOptionST("BM_ArmorCostST", "$LPO_BM_ArmorCost", BM_ArmorCost.getValue(), "{0} gold")
+		AddSliderOptionST("BM_ArmorDurationST", "$LPO_BM_ArmorDuration", BM_ArmorDuration.getValue(), "{0} day(s)")
+		AddToggleOptionST("ALClothingImmunityST", "$LPO_ALClothingImmunity", ALClothingImmunity)
+		AddEmptyOption()
+		AddEmptyOption()
+		AddEmptyOption()
+		AddHeaderOption("$LPO_BikiniLicense")
+		AddMenuOptionST("isBikiniLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isBikiniLicenseFeatureEnabled, isBikiniLicenseFeatureEnabled))
+		AddSliderOptionST("BM_BikiniCostST", "$LPO_BM_BikiniCost", BM_BikiniCost[0].getValue(), "{0} gold")
+		AddSliderOptionST("BM_BikiniDurationST", "$LPO_BM_BikiniDuration", BM_BikiniDuration[0].getValue(), "{0} day(s)")
+		AddToggleOptionST("isBikiniArmorFeatureEnabledST", "$LPO_isBikiniArmorFeatureEnabled", isBikiniArmorFeatureEnabled)
+		AddToggleOptionST("isBikiniClothingFeatureEnabledST", "$LPO_isBikiniClothingFeatureEnabled", isBikiniClothingFeatureEnabled)
+		AddEmptyOption()
+		AddEmptyOption()
+		AddHeaderOption("$LPO_ClothingLicense")
+		AddTextOptionST("isClothingLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isClothingLicenseFeatureEnabled))
+		AddSliderOptionST("BM_ClothingCostST", "$LPO_BM_ClothingCost", BM_ClothingCost.getValue(), "{0} gold")
+		AddSliderOptionST("BM_ClothingDurationST", "$LPO_BM_ClothingDuration", BM_ClothingDuration.getValue(), "{0} day(s)")
+		AddEmptyOption()
+		AddEmptyOption()
+		AddHeaderOption("$LPO_MagicLicense")
+		AddTextOptionST("isMagicLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isMagicLicenseFeatureEnabled))
+		AddSliderOptionST("BM_MagicCostST", "$LPO_BM_MagicCost", BM_MagicCost.getValue(), "{0} gold")
+		AddSliderOptionST("BM_MagicDurationST", "$LPO_BM_MagicDuration", BM_MagicDuration.getValue(), "{0} day(s)")
+		AddToggleOptionST("isEnchantedArmorFeatureEnabledST", "$LPO_isEnchantedArmorFeatureEnabled", isEnchantedArmorFeatureEnabled)
+		AddToggleOptionST("isEnchantedClothingFeatureEnabledST", "$LPO_isEnchantedClothingFeatureEnabled", isEnchantedClothingFeatureEnabled)
+		AddToggleOptionST("isEnchantedJewelryFeatureEnabledST", "$LPO_isEnchantedJewelryFeatureEnabled", isEnchantedJewelryFeatureEnabled)
+		AddToggleOptionST("isEnchantedWeaponryFeatureEnabledST", "$LPO_isEnchantedWeaponryFeatureEnabled", isEnchantedWeaponryFeatureEnabled)
+		AddMenuOptionST("NullifyMagickaSourceST", "$LPO_NullifyMagickaSource", NullifyMagickaSourceList[NullifyMagickaSource])
+		AddToggleOptionST("NullifyMagickaEnforceST", "$LPO_NullifyMagickaEnforce", NullifyMagickaEnforce, (!(NullifyMagickaSource as bool)) as int)
+		AddEmptyOption()
+		AddEmptyOption()
+		AddHeaderOption("$LPO_WeaponLicense")
+		AddTextOptionST("isWeaponLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isWeaponLicenseFeatureEnabled))
+		AddSliderOptionST("BM_WeaponCostST", "$LPO_BM_WeaponCost", BM_WeaponCost.getValue(), "{0} gold")
+		AddSliderOptionST("BM_WeaponDurationST", "$LPO_BM_WeaponDuration", BM_WeaponDuration.getValue(), "{0} day(s)")
+		AddToggleOptionST("isWeaponAmmoFeatureEnabledST", "$LPO_isWeaponAmmoFeatureEnabled", isWeaponAmmoFeatureEnabled)
+	EndFunction
+EndState
+
+State PageST_3
+	Function BuildPage()
+		SetCursorFillMode(LEFT_TO_RIGHT)
+		AddHeaderOption("$LPO_CraftingLicense")
+		AddTextOptionST("isCraftingLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isCraftingLicenseFeatureEnabled))
+		AddSliderOptionST("BM_CraftingCostST", "$LPO_BM_CraftingCost", BM_CraftingCost.getValue(), "{0} gold")
+		AddSliderOptionST("BM_CraftingDurationST", "$LPO_BM_CraftingDuration", BM_CraftingDuration.getValue(), "{0} day(s)")
+		AddEmptyOption()
+		AddEmptyOption()
+		AddHeaderOption("$LPO_TradingLicense")
+		AddTextOptionST("isTradingLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isTradingLicenseFeatureEnabled))
+		AddSliderOptionST("BM_TradingCostST", "$LPO_BM_TradingCost", BM_TradingCost.getValue(), "{0} gold")
+		AddSliderOptionST("BM_TradingDurationST", "$LPO_BM_TradingDuration", BM_TradingDuration.getValue(), "{0} day(s)")
+		AddEmptyOption()
+		AddEmptyOption()
+		AddHeaderOption("$LPO_CurfewExemption")
+		AddTextOptionST("isCurfewExemptionFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isCurfewExemptionFeatureEnabled))
+		AddSliderOptionST("BM_CurfewCostST", "$LPO_BM_CurfewCost", BM_CurfewCost.getValue(), "{0} gold")
+		AddSliderOptionST("BM_CurfewDurationST", "$LPO_BM_CurfewDuration", BM_CurfewDuration.getValue(), "{0} day(s)")
+		AddSliderOptionST("BM_CurfewStartST", "$LPO_BM_CurfewStart", BM_CurfewStart.getValue(), "{0}:00")
+		AddSliderOptionST("BM_CurfewEndST", "$LPO_BM_CurfewEnd", BM_CurfewEnd.getValue(), "{0}:00")
+		AddEmptyOption()
+		AddEmptyOption()
+		AddHeaderOption("$LPO_TravelPermit")
+		AddTextOptionST("isTravelPermitFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isTravelPermitFeatureEnabled))
+		AddSliderOptionST("BM_TravelCostST", "$LPO_BM_TravelCost", BM_TravelCost.getValue(), "{0} gold")
+		AddSliderOptionST("BM_TravelDurationST", "$LPO_BM_TravelDuration", BM_TravelDuration.getValue(), "{0} day(s)")
+		AddToggleOptionST("BM_FollowerMaleST", "$LPO_BM_FollowerMale", BM_FollowerMale.GetValue() as bool)
+		AddToggleOptionST("BM_FollowerFemaleST", "$LPO_BM_FollowerFemale", BM_FollowerFemale.GetValue() as bool)
+		AddEmptyOption()
+		AddEmptyOption()
+		AddHeaderOption("$LPO_Insurance")
+		AddTextOptionST("isInsuranceFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isInsuranceFeatureEnabled))
+		AddSliderOptionST("BM_InsuranceCostBaseST", "$LPO_BM_InsuranceCostBase", BM_InsuranceCostBase, "{0} gold")
+		AddSliderOptionST("BM_InsuranceDurationST", "$LPO_BM_InsuranceDuration", BM_InsuranceDuration.getValue(), "{0} day(s)")
+		AddTextOptionST("insuranceMisbehaviourMonitorST", "$LPO_MisbehaviourMultiplier", licenses.insuranceMisbehaviourMultiplier + "x")
+		AddEmptyOption()
+		AddTextOptionST("insurancePopularityMonitorST", "$LPO_PopularityMultiplier", licenses.insurancePopularityMultiplier + "x")
+		AddEmptyOption()
+		AddToggleOptionST("invertPopularityMultiplierST", "$LPO_invertPopularityMultiplier", invertPopularityMultiplier)
+		AddEmptyOption()
+		AddToggleOptionST("thaneImmunityInsuranceST", "$LPO_thaneImmunityInsurance", thaneImmunityInsurance)
+	EndFunction
+EndState
+
+State PageST_4
+	Function BuildPage()
+		SetCursorFillMode(LEFT_TO_RIGHT)
+		AddHeaderOption("$LPO_WhoreLicense")
+		AddTextOptionST("isWhoreLicenseFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isWhoreLicenseFeatureEnabled))
+		AddSliderOptionST("BM_WhoreCostST", "$LPO_BM_WhoreCost", BM_WhoreCost.getValue(), "{0} gold")
+		AddSliderOptionST("BM_WhoreDurationST", "$LPO_BM_WhoreDuration", BM_WhoreDuration.getValue(), "{0} day(s)")
+		AddEmptyOption()
+		AddEmptyOption()
+		AddHeaderOption("$LPO_CollarExemption")
+		AddTextOptionST("isCollarExemptionFeatureEnabledST", "$LPO_FeatureState", GetBoolString(isCollarExemptionFeatureEnabled), (!DeviousDevices_State) as int)
+		AddSliderOptionST("BM_CollarCostST", "$LPO_BM_CollarCost", BM_CollarCost.getValue(), "{0} gold", (!DeviousDevices_State) as int)
+		AddSliderOptionST("BM_CollarDurationST", "$LPO_BM_CollarDuration", BM_CollarDuration.getValue(), "{0} day(s)", (!DeviousDevices_State) as int)
+	EndFunction
+EndState
+
+State PageST_5
+	Function BuildPage()
+		SetCursorFillMode(LEFT_TO_RIGHT)
+		AddHeaderOption("$LPO_GlobalBasis")
+		AddHeaderOption("$LPO_TerritorialBasis")
+		While OID_Index < bmlUtility.LicenseMID.Length
+			OID_Cache[OID_Index] = AddTextOption(bmlUtility.LicenseMID[OID_Index], "&gt;", ((TerritorialBasis[OID_Index]) as int) * 2)
+			OID_Cache[OID_Index + 64] = AddTextOption(bmlUtility.LicenseMID[OID_Index], "", ((!TerritorialBasis[OID_Index]) as int) * 2)
+			OID_Index += 1
+		EndWhile
+	EndFunction
 	Event OnOptionSelect(Int OptionID)
-		Int i = EnforcementBasisOID.Find(OptionID) % 64
-		TerritorialBasis[i] = (!(TerritorialBasis[i] as Bool)) as Int
-		SetOptionFlags(EnforcementBasisOID[i], ((TerritorialBasis[i]) as int) * 2, true)
-		SetOptionFlags(EnforcementBasisOID[i + 64], ((!TerritorialBasis[i]) as int) * 2)
+		OID_Index = OID_Cache.Find(OptionID) % 64
+		TerritorialBasis[OID_Index] = (!(TerritorialBasis[OID_Index] as Bool)) as Int
+		SetOptionFlags(OID_Cache[OID_Index], ((TerritorialBasis[OID_Index]) as int) * 2, true)
+		SetOptionFlags(OID_Cache[OID_Index + 64], ((!TerritorialBasis[OID_Index]) as int) * 2)
 	EndEvent
 	Event OnOptionHighlight(Int OptionID)
-		Int i = EnforcementBasisOID.Find(OptionID)
-		if i != -1
+		if OID_Cache.Find(OptionID) != -1
 			SetInfoText("$LPO_EnforcementBasisHighlight")
 		endIf
 	EndEvent
-endState
+EndState
 
-state SlotFilteringST
+State PageST_6
+	Function BuildPage()
+		SetCursorFillMode(LEFT_TO_RIGHT)
+		Int i = 0
+		While i < ArmorSlotArray.Length
+			OID_Cache[i] = AddToggleOption("$LPO_EquipmentSlot-" + (i + 30), ArmorSlotArray[i] == (i + 30))
+			Armor OccupiedItem = licenses.PlayerActorRef.GetEquippedArmorInSlot(ArmorSlotArray[i])
+			if OccupiedItem && OccupiedItem.GetName() != ""
+				AddTextOption("$LPO_EquipmentSlotOccupiedItem_{" + OccupiedItem.GetName() + "}", "", OPTION_FLAG_DISABLED)
+			else
+				AddEmptyOption()
+			endIf
+			i += 1
+		EndWhile
+	EndFunction
 	Event OnOptionSelect(Int OptionID)
-		Int i = SlotFilteringOID.Find(OptionID)
+		Int i = OID_Cache.Find(OptionID)
 		if ArmorSlotArray[i]
 			ArmorSlotArray[i] = 0
 		else
@@ -708,7 +918,7 @@ state SlotFilteringST
 		SetToggleOptionValue(OptionID, ArmorSlotArray[i] == (i + 30))
 	EndEvent
 	Event OnOptionDefault(Int OptionID)
-		Int i = SlotFilteringOID.Find(OptionID)
+		Int i = OID_Cache.Find(OptionID)
 		if i > 13
 			ArmorSlotArray[i] = 0
 		else
@@ -717,7 +927,7 @@ state SlotFilteringST
 		SetToggleOptionValue(OptionID, ArmorSlotArray[i] == (i + 30))
 	EndEvent
 	Event OnOptionHighlight(Int OptionID)
-		Int i = SlotFilteringOID.Find(OptionID)
+		Int i = OID_Cache.Find(OptionID)
 		if i != -1
 			Armor OccupiedItem = licenses.PlayerActorRef.GetEquippedArmorInSlot(ArmorSlotArray[i])
 			if OccupiedItem && OccupiedItem.GetName() != ""
@@ -726,7 +936,333 @@ state SlotFilteringST
 			endIf
 		endIf
 	EndEvent
-endState
+EndState
+
+State PageST_7
+	Function BuildPage()
+		SetCursorFillMode(TOP_TO_BOTTOM)
+		if !DeviousDevices_State && !SlaveTats_State
+			AddTextOption("$LPO_Integrations_Empty", "", OPTION_FLAG_DISABLED)
+		endIf
+
+		if DeviousDevices_State
+			AddHeaderOption("$LPO_DeviousDevices")
+			OID_Cache[0] = AddToggleOption("$LPO_equipDDOnViolation", equipDDOnViolation)
+			OID_Cache[1] = AddSliderOption("$LPO_ddEquipChance", ddEquipChance, "{0}%", (!equipDDOnViolation) as int)
+			OID_Cache[2] = AddMenuOption("$LPO_ddFilter", ddFilterList[ddFilter])
+		endIf
+
+		SetCursorPosition(1)
+
+		if SlaveTats_State
+			AddHeaderOption("$LPO_SlaveTats")
+			OID_Cache[3] = AddToggleOption("$LPO_ShowCurseTattoos", ShowCurseTattoos)
+			OID_Cache[4] = AddColorOption("$LPO_Curse_Color", Curse_Color, (!ShowCurseTattoos) as int)
+			OID_Cache[5] = AddColorOption("$LPO_Curse_Glow", Curse_Glow, (!ShowCurseTattoos) as int)
+			OID_Cache[6] = AddSliderOption("$LPO_Curse_Alpha", Curse_Alpha, "{1}", (!ShowCurseTattoos) as int)
+			OID_Cache[7] = AddToggleOption("$LPO_Curse_Neck", Curse_Neck, (!ShowCurseTattoos) as int)
+			OID_Cache[8] = AddToggleOption("$LPO_Curse_Torso", Curse_Torso, (!ShowCurseTattoos) as int)
+			OID_Cache[9] = AddToggleOption("$LPO_Curse_Arms", Curse_Arms, (!ShowCurseTattoos) as int)
+			OID_Cache[10] = AddToggleOption("$LPO_Curse_Legs", Curse_Legs, (!ShowCurseTattoos) as int)
+			OID_Cache[11] = AddToggleOption("$LPO_Curse_ReduceSlotUsage", Curse_ReduceSlotUsage, (!ShowCurseTattoos) as int)
+		endIf
+	EndFunction
+	Event OnOptionSelect(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 0
+			equipDDOnViolation = !equipDDOnViolation
+			SetOptionFlags(OptionID, (!equipDDOnViolation) as int, true)
+			SetToggleOptionValue(OptionID, equipDDOnViolation)
+		ElseIf OID_Index == 3
+			ShowCurseTattoos = !ShowCurseTattoos
+			SetOptionFlags(OID_Cache[4], (!ShowCurseTattoos) as int, true)
+			SetOptionFlags(OID_Cache[5], (!ShowCurseTattoos) as int, true)
+			SetOptionFlags(OID_Cache[6], (!ShowCurseTattoos) as int, true)
+			SetOptionFlags(OID_Cache[7], (!ShowCurseTattoos) as int, true)
+			SetOptionFlags(OID_Cache[8], (!ShowCurseTattoos) as int, true)
+			SetOptionFlags(OID_Cache[9], (!ShowCurseTattoos) as int, true)
+			SetOptionFlags(OID_Cache[10], (!ShowCurseTattoos) as int, true)
+			SetOptionFlags(OID_Cache[11], (!ShowCurseTattoos) as int)
+			SetToggleOptionValue(OptionID, ShowCurseTattoos)
+		ElseIf OID_Index == 7
+			Curse_Neck = !Curse_Neck
+			licenses.PopulateCursedTattoosArray()
+			SetToggleOptionValue(OptionID, Curse_Neck)
+		ElseIf OID_Index == 8
+			Curse_Torso = !Curse_Torso
+			licenses.PopulateCursedTattoosArray()
+			SetToggleOptionValue(OptionID, Curse_Torso)
+		ElseIf OID_Index == 9
+			Curse_Arms = !Curse_Arms
+			licenses.PopulateCursedTattoosArray()
+			SetToggleOptionValue(OptionID, Curse_Arms)
+		ElseIf OID_Index == 10
+			Curse_Legs = !Curse_Legs
+			licenses.PopulateCursedTattoosArray()
+			SetToggleOptionValue(OptionID, Curse_Legs)
+		ElseIf OID_Index == 11
+			Curse_ReduceSlotUsage = !Curse_ReduceSlotUsage
+			licenses.PopulateCursedTattoosArray()
+			SetToggleOptionValue(OptionID, Curse_ReduceSlotUsage)
+		EndIf
+	EndEvent
+	Event OnOptionMenuOpen(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 2
+			SetMenuDialogOptions(ddFilterList)
+			SetMenuDialogStartIndex(ddFilter)
+			SetMenuDialogDefaultIndex(0)
+		EndIf
+	EndEvent
+	Event OnOptionMenuAccept(int OptionID, int index)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 2
+			ddFilter = index
+			SetMenuOptionValue(OptionID, ddFilterList[ddFilter])
+		EndIf
+	EndEvent
+	Event OnOptionSliderOpen(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 1
+			SetSliderDialogStartValue(ddEquipChance)
+			SetSliderDialogDefaultValue(50)
+			SetSliderDialogRange(0, 100)
+			SetSliderDialogInterval(1)
+		ElseIf OID_Index == 7
+			SetSliderDialogStartValue(Curse_Alpha)
+			SetSliderDialogDefaultValue(1.0)
+			SetSliderDialogRange(0.0, 1.0)
+			SetSliderDialogInterval(0.1)
+		EndIf
+	EndEvent
+	Event OnOptionSliderAccept(int OptionID, float value)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 1
+			ddEquipChance = value as int
+			SetSliderOptionValue(OptionID, ddEquipChance, "{0}%")
+		ElseIf OID_Index == 7
+			Curse_Alpha = value
+			SetSliderOptionValue(OptionID, Curse_Alpha, "{1}")
+		EndIf
+	EndEvent
+	Event OnOptionColorOpen(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 5
+			SetColorDialogStartColor(Curse_Color)
+			SetColorDialogDefaultColor(0x99FFFF)
+		ElseIf OID_Index == 6
+			SetColorDialogStartColor(Curse_Glow)
+			SetColorDialogDefaultColor(0x007A87)
+		EndIf
+	EndEvent
+	Event OnOptionColorAccept(int OptionID, int color)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 5
+			Curse_Color = color
+			SetColorOptionValue(OptionID, Curse_Color)
+		ElseIf OID_Index == 6
+			Curse_Glow = color
+			SetColorOptionValue(OptionID, Curse_Glow)
+		EndIf
+	EndEvent
+	Event OnOptionDefault(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 1
+			ddEquipChance = 50
+			SetSliderOptionValue(OptionID, ddEquipChance, "{0}%")
+		ElseIf OID_Index == 5
+			Curse_Color = 0x99FFFF
+			SetColorOptionValue(OptionID, Curse_Color)
+		ElseIf OID_Index == 6
+			Curse_Glow = 0x007A87
+			SetColorOptionValue(OptionID, Curse_Glow)
+		ElseIf OID_Index == 7
+			Curse_Alpha = 100
+			SetSliderOptionValue(OptionID, Curse_Alpha, "{1}")
+		EndIf
+	EndEvent
+	Event OnOptionHighlight(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 0
+			SetInfoText("$LPO_equipDDOnViolationHighlight")
+		ElseIf OID_Index == 1
+			SetInfoText("$LPO_ddEquipChanceHighlight")
+		ElseIf OID_Index == 2
+			SetInfoText("$LPO_ddFilterHighlight")
+		ElseIf OID_Index == 4
+			SetInfoText("$LPO_Curse_ColorHighlight")
+		ElseIf OID_Index == 5
+			SetInfoText("$LPO_Curse_GlowHighlight")
+		ElseIf OID_Index == 6
+			SetInfoText("$LPO_Curse_AlphaHighlight")
+		ElseIf OID_Index == 11
+			SetInfoText("$LPO_Curse_ReduceSlotUsageHighlight")
+		EndIf
+	EndEvent
+EndState
+
+State PageST_8
+	Function BuildPage()
+		SetCursorFillMode(TOP_TO_BOTTOM)
+		AddHeaderOption("$LPO_DebugFunctions")
+		OID_Cache[0] = AddTextOption("$LPO_RefreshFeatures", "")
+		OID_Cache[1] = AddTextOption("$LPO_RefreshStatus", "")
+		if SlaveTats_State
+			OID_Cache[2] = AddTextOption("$LPO_RefreshTattoos", "")
+		endIf
+		OID_Cache[3] = AddTextOption("$LPO_ResetMenu", "")
+		AddEmptyOption()
+		AddHeaderOption("$LPO_Hotkeys")
+		OID_Cache[4] = AddKeyMapOption("$LPO_LicenseStatusKey", LicenseStatusKey, OPTION_FLAG_WITH_UNMAP)
+		AddEmptyOption()
+		AddHeaderOption("$LPO_AdvancedSettings")
+		OID_Cache[5] = AddToggleOption("$LPO_GameMessage", GameMessage)
+		OID_Cache[6] = AddToggleOption("$LPO_LogNotification", LogNotification)
+		OID_Cache[7] = AddToggleOption("$LPO_LogTrace", LogTrace)
+		OID_Cache[8] = AddToggleOption("$LPO_ConfigWarn", ConfigWarn)
+		OID_Cache[9] = AddToggleOption("$LPO_allowJailQuestNodes", allowJailQuestNodes)
+		OID_Cache[10] = AddSliderOption("$LPO_standardEventDelay", standardEventDelay, "{0} seconds")
+
+		SetCursorPosition(1)
+		AddHeaderOption("$LPO_HardDependencies")
+		AddTextOption("$LPO_PapyrusExtender_State", PapyrusExtender_Status)
+		AddTextOption("$LPO_PapyrusUtil_State", PapyrusUtil_Status)
+		AddTextOption("$LPO_ScrabsPapyrusExtender_State", ScrabsPapyrusExtender_Status)
+		AddEmptyOption()
+		AddHeaderOption("$LPO_SoftDependencies")
+		AddTextOption("$LPO_DeviousDevices_State", DeviousDevices_Status, (!DeviousDevices_State) as int)
+		AddTextOption("$LPO_DeviousFollowers_State", DeviousFollowers_Status, (!DeviousFollowers_State) as int)
+		AddTextOption("$LPO_PrisonOverhaulPatched_State", PrisonOverhaulPatched_Status, (!PrisonOverhaulPatched_State) as int)
+		AddTextOption("$LPO_SexLabAroused_State", SexLabAroused_Status, (!SexLabAroused_State) as int)
+		AddTextOption("$LPO_SlaveTats_State", SlaveTats_Status, (!SlaveTats_State) as int)
+		if DeviousInterests_State || OStim_State || PrisonAlternative_State || SexLab_State || SimpleSlavery_State
+			AddEmptyOption()
+			AddHeaderOption("$LPO_Compatibility")
+			if DeviousInterests_State
+				AddTextOption("$LPO_DeviousInterests_State", DeviousInterests_Status)
+			endIf
+			if OStim_State
+				AddTextOption("$LPO_OStim_State", OStim_Status)
+			endIf
+			if PrisonAlternative_State
+				AddTextOption("$LPO_PrisonAlternative_State", PrisonAlternative_Status)
+			endIf
+			if SexLab_State
+				AddTextOption("$LPO_SexLab_State", SexLab_Status)
+			endIf
+			if SimpleSlavery_State
+				AddTextOption("$LPO_SimpleSlavery_State", SimpleSlavery_Status)
+			endIf
+		endIf
+	EndFunction
+	Event OnOptionSelect(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 0
+			if ShowMessage("$LPO_RefreshFeaturesMessage1")
+				SetTextOptionValue(OptionID, "$LPO_Processing")
+				bmlUtility.RefreshFeatures()
+				ShowMessage("$LPO_RefreshFeaturesMessage2", false)
+				SetTextOptionValue(OptionID, "$LPO_Done")
+			endIf
+		ElseIf OID_Index == 1
+			if ShowMessage("$LPO_RefreshStatusMessage1")
+				SetTextOptionValue(OptionID, "$LPO_Processing")
+				ShowMessage("$LPO_RefreshStatusMessage2", false)
+				bmlUtility.RefreshStatus()
+				bmlUtility.LogNotification("Refreshed Status.", true)
+			endIf
+		ElseIf OID_Index == 2
+			SetTextOptionValue(OptionID, "$LPO_Processing")
+			ShowMessage("$LPO_RefreshTattoosMessage1", false)
+			bmlUtility.RefreshTattoos()
+			bmlUtility.LogNotification("Refreshed tattoos.", true)
+		ElseIf OID_Index == 3
+			if ShowMessage("$LPO_ResetMenuMessage1")
+				SetTextOptionValue(OptionID, "$LPO_Processing")
+				ShowMessage("$LPO_ResetMenuMessage2", false)
+				bmlUtility.ResetMCM()
+			endIf
+		ElseIf OID_Index == 5
+			GameMessage = !GameMessage
+			SetToggleOptionValue(OptionID, GameMessage)
+		ElseIf OID_Index == 6
+			LogNotification = !LogNotification
+			SetToggleOptionValue(OptionID, LogNotification)
+		ElseIf OID_Index == 7
+			LogTrace = !LogTrace
+			SetToggleOptionValue(OptionID, LogTrace)
+		ElseIf OID_Index == 8
+			ConfigWarn = !ConfigWarn
+			SetToggleOptionValue(OptionID, ConfigWarn)
+		ElseIf OID_Index == 9
+			allowJailQuestNodes = !allowJailQuestNodes
+			SetToggleOptionValue(OptionID, allowJailQuestNodes)
+		EndIf
+	EndEvent
+	Event OnOptionSliderOpen(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 10
+			SetSliderDialogStartValue(standardEventDelay)
+			SetSliderDialogDefaultValue(2.0)
+			SetSliderDialogRange(2.0, 8.0)
+			SetSliderDialogInterval(1.0)
+		EndIf
+	EndEvent
+	Event OnOptionSliderAccept(int OptionID, float value)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 10
+			standardEventDelay = value as int
+			SetSliderOptionValue(OptionID, standardEventDelay, "{0} seconds")
+		EndIf
+	EndEvent
+	Event OnOptionKeyMapChange(int OptionID, int newKeyCode, string conflictControl, string conflictName)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 4
+			If BypassKeyCodeConflict(conflictControl, conflictName)
+				bmlUtility.KeyChangeOnPlayer(LicenseStatusKey, newKeyCode)
+				LicenseStatusKey = newKeyCode
+				SetKeyMapOptionValue(OptionID, LicenseStatusKey)
+			EndIf
+		EndIf
+	EndEvent
+	Event OnOptionDefault(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 4
+			bmlUtility.KeyChangeOnPlayer(LicenseStatusKey, -1)
+			LicenseStatusKey = -1
+			SetKeyMapOptionValue(OptionID, LicenseStatusKey)
+		ElseIf OID_Index == 10
+			standardEventDelay = 2.0
+			SetSliderOptionValue(OptionID, standardEventDelay, "{0} seconds")
+		EndIf
+	EndEvent
+	Event OnOptionHighlight(int OptionID)
+		OID_Index = OID_Cache.Find(OptionID)
+		If OID_Index == 0
+			SetInfoText("$LPO_RefreshFeaturesHighlight")
+		ElseIf OID_Index == 1
+			SetInfoText("$LPO_RefreshStatusHighlight")
+		ElseIf OID_Index == 2
+			SetInfoText("$LPO_RefreshTattoosHighlight")
+		ElseIf OID_Index == 3
+			SetInfoText("$LPO_ResetMenuHighlight")
+		ElseIf OID_Index == 4
+			SetInfoText("$LPO_LicenseStatusKeyHighlight")
+		ElseIf OID_Index == 5
+			SetInfoText("$LPO_GameMessageHighlight")
+		ElseIf OID_Index == 6
+			SetInfoText("$LPO_LogNotificationHighlight")
+		ElseIf OID_Index == 7
+			SetInfoText("$LPO_LogTraceHighlight")
+		ElseIf OID_Index == 8
+			SetInfoText("$LPO_ConfigWarnHighlight")
+		ElseIf OID_Index == 9
+			SetInfoText("$LPO_allowJailQuestNodesHighlight")
+		ElseIf OID_Index == 10
+			SetInfoText("$LPO_standardEventDelayHighlight")
+		EndIf
+	EndEvent
+EndState
 
 State AutoStartST
 	Event OnBeginState()
@@ -737,497 +1273,6 @@ State AutoStartST
 		GoToState("")
 	EndEvent
 EndState
-
-Function StartupLicenses()
-	Licenses_State.SetValue(-1.0)
-	bmlUtility.reset()
-	bmlUtility.stop()
-	while !bmlUtility.IsStopped()
-		Utility.Wait(0.1)
-	endWhile
-	if bmlUtility.start()
-		bmlUtility.Startup(GetIntValue(config, "!!doautoload") == 1)
-	endIf
-EndFunction
-
-Function ShutdownLicenses()
-	Licenses_State.SetValue(-1.0)
-	; Remove currently held license book items
-	Actor ActorRef = licenses.PlayerActorRef
-
-	int i = bmlUtility.BM_LicenseBooks.GetSize()
-	while i
-		i -= 1
-		ActorRef.removeItem(bmlUtility.BM_LicenseBooks.GetAt(i), ActorRef.getItemCount(bmlUtility.BM_LicenseBooks.GetAt(i)))
-	endWhile
-	; Remove Nullify Magicka
-	licenses.RemoveNullifyMagicka(true)
-	; shutdown
-	bmlUtility.Shutdown()
-EndFunction
-
-state Licenses_StateST
-    event OnSelectST()
-        if Licenses_State.GetValue() == 0
-			Licenses_State.SetValue(-1.0)
-			SetTextOptionValueST("$LPO_Licenses_StateInitializing")
-			ShowMessage("$LPO_Licenses_StateMessageInitialize1", false)
-			StartupLicenses()
-        elseIf Licenses_State.GetValue() == 1
-			if ShowMessage("$LPO_Licenses_StateMessageShutdown1")
-				Licenses_State.SetValue(-1.0)
-				SetTextOptionValueST("$LPO_Licenses_StateTerminating")
-				ShutdownLicenses()
-				SessionModified = false
-				ForcePageReset()
-			endIf
-        endIf
-	endEvent
-	event OnHighlightST()
-		if Licenses_State.GetValue() == 1
-			SetInfoText("$LPO_Licenses_StateHighlight")
-		endIf
-	endEvent
-endState
-
-state isKinkyDialogueFeatureEnabledST
-	event OnSelectST()
-		isKinkyDialogueFeatureEnabled = !isKinkyDialogueFeatureEnabled
-		SetToggleOptionValueST(isKinkyDialogueFeatureEnabled)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_isKinkyDialogueFeatureEnabledHighlight")
-	endEvent
-endState
-
-state isCheckIntervalFeatureEnabledST
-	event OnSelectST()
-		isCheckIntervalFeatureEnabled = !isCheckIntervalFeatureEnabled
-        bmlUtility.refreshIntervalCheckFeature()
-		SetOptionFlagsST((!isCheckIntervalFeatureEnabled) as int, true, "checkIntervalST")
-		SetToggleOptionValueST(isCheckIntervalFeatureEnabled)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_isCheckIntervalFeatureEnabledHighlight")
-	endEvent
-endState
-
-state checkIntervalST
-	event OnSliderOpenST()
-		SetSliderDialogStartValue(checkInterval)
-		SetSliderDialogDefaultValue(45.0)
-		SetSliderDialogRange(30.0, 300.0)
-		SetSliderDialogInterval(5.0)
-	endEvent
-	event OnSliderAcceptST(float value)
-		checkInterval = value as int
-        bmlUtility.refreshIntervalCheckFeature()
-		SetSliderOptionValueST(checkInterval, "{0} seconds")
-	endEvent
-	event OnDefaultST()
-		checkInterval = 45.0
-		SetSliderOptionValueST(checkInterval, "{0} seconds")
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_checkIntervalHighlight")
-	endEvent
-endState
-
-state isCheckLOSFeatureEnabledST
-	event OnSelectST()
-		isCheckLOSFeatureEnabled = !isCheckLOSFeatureEnabled
-        bmlUtility.licenseDetectionQuest.stop()
-		SetToggleOptionValueST(isCheckLOSFeatureEnabled)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_isCheckLOSFeatureEnabledHighlight")
-	endEvent
-endState
-
-state LicenseEnforcerCountST
-	event OnSliderOpenST()
-		SetSliderDialogStartValue(LicenseEnforcerCount)
-		SetSliderDialogDefaultValue(3.0)
-		SetSliderDialogRange(1.0, 5.0)
-		SetSliderDialogInterval(1.0)
-	endEvent
-	event OnSliderAcceptST(float value)
-		LicenseEnforcerCount = value as int
-        bmlUtility.licenseDetectionQuest.stop()
-		SetSliderOptionValueST(LicenseEnforcerCount)
-	endEvent
-	event OnDefaultST()
-		LicenseEnforcerCount = 3.0
-		SetSliderOptionValueST(LicenseEnforcerCount)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_LicenseEnforcerCountHighlight")
-	endEvent
-endState
-
-state licenseSellerST
-	event OnMenuOpenST()
-		SetMenuDialogOptions(sellerList)
-		SetMenuDialogStartIndex(licenseSellerFaction)
-		SetMenuDialogDefaultIndex(1)
-	endEvent
-	event OnMenuAcceptST(int index)
-		licenseSellerFaction = index
-		bmlUtility.refreshLicenseSeller()
-		SetMenuOptionValueST(sellerList[licenseSellerFaction])
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_licenseSellerHighlight")
-	endEvent
-endState
-
-State exportConfigST
-	Event OnSelectST()
-		SetTextOptionValueST("$LPO_Processing")
-		if exportConfig()
-			SetTextOptionValueST("$LPO_Done")
-		else
-			SetTextOptionValueST("$LPO_Errored")
-		endIf
-	EndEvent
-EndState
-
-State importConfigST
-	Event OnSelectST()
-		SetTextOptionValueST("$LPO_Processing")
-		if importConfig()
-			SetTextOptionValueST("$LPO_Done")
-		else
-			SetTextOptionValueST("$LPO_Errored")
-		endIf
-	EndEvent
-EndState
-
-State ResetMenuST
-	Event OnSelectST()
-		if ShowMessage("$LPO_ResetMenuMessage1")
-			SetTextOptionValueST("$LPO_Processing")
-			ShowMessage("$LPO_ResetMenuMessage2", false)
-			bmlUtility.ResetMCM()
-		endIf
-	EndEvent
-	Event OnHighlightST()
-		SetInfoText("$LPO_ResetMenuHighlight")
-	EndEvent
-EndState
-
-State RefreshFeaturesST
-	Event OnSelectST()
-		if ShowMessage("$LPO_RefreshFeaturesMessage1")
-			SetTextOptionValueST("$LPO_Processing")
-			bmlUtility.RefreshFeatures()
-			ShowMessage("$LPO_RefreshFeaturesMessage2", false)
-			SetTextOptionValueST("$LPO_Done")
-		endIf
-	EndEvent
-	Event OnHighlightST()
-		SetInfoText("$LPO_RefreshFeaturesHighlight")
-	EndEvent
-EndState
-
-State RefreshStatusST
-	Event OnSelectST()
-		if ShowMessage("$LPO_RefreshStatusMessage1")
-			SetTextOptionValueST("$LPO_Processing")
-			ShowMessage("$LPO_RefreshStatusMessage2", false)
-			bmlUtility.RefreshStatus()
-			bmlUtility.LogNotification("Refreshed Status.", true)
-		endIf
-	EndEvent
-	Event OnHighlightST()
-		SetInfoText("$LPO_RefreshStatusHighlight")
-	EndEvent
-EndState
-
-state standardEventDelayST
-	event OnSliderOpenST()
-		SetSliderDialogStartValue(standardEventDelay)
-		SetSliderDialogDefaultValue(2.0)
-		SetSliderDialogRange(2.0, 8.0)
-		SetSliderDialogInterval(1.0)
-	endEvent
-	event OnSliderAcceptST(float value)
-		standardEventDelay = value as int
-		SetSliderOptionValueST(standardEventDelay, "{0} seconds")
-	endEvent
-	event OnDefaultST()
-		standardEventDelay = 2.0
-		SetSliderOptionValueST(standardEventDelay, "{0} seconds")
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_standardEventDelayHighlight")
-	endEvent
-endState
-
-state BM_WICommentChanceST
-	event OnSliderOpenST()
-		SetSliderDialogStartValue(BM_WICommentChance.GetValue())
-		SetSliderDialogDefaultValue(100.0)
-		SetSliderDialogRange(0.0, 100.0)
-		SetSliderDialogInterval(1.0)
-	endEvent
-	event OnSliderAcceptST(float value)
-		BM_WICommentChance.SetValue(value)
-		SetSliderOptionValueST(BM_WICommentChance.GetValue(), "{0}%")
-	endEvent
-	event OnDefaultST()
-		BM_WICommentChance.SetValue(100.0)
-		SetSliderOptionValueST(BM_WICommentChance.GetValue(), "{0}%")
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_BM_WICommentChanceHighlight")
-	endEvent
-endState
-
-state isLimitToCityEnabledST
-	event OnSelectST()
-		isLimitToCityEnabled = !isLimitToCityEnabled
-		SessionModified = true
-		SetToggleOptionValueST(isLimitToCityEnabled)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_isLimitToCityEnabledHighlight")
-	endEvent
-endState
-
-state isLimitToCitySpaceEnabledST
-	event OnSelectST()
-		isLimitToCitySpaceEnabled = !isLimitToCitySpaceEnabled
-		SessionModified = true
-		SetToggleOptionValueST(isLimitToCitySpaceEnabled)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_isLimitToCitySpaceEnabledHighlight")
-	endEvent
-endState
-
-state isLimitToTownEnabledST
-	event OnSelectST()
-		isLimitToTownEnabled = !isLimitToTownEnabled
-		SessionModified = true
-		SetToggleOptionValueST(isLimitToTownEnabled)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_isLimitToTownEnabledHighlight")
-	endEvent
-endState
-
-state ValidateEquipmentTradeST
-	event OnSelectST()
-		ValidateEquipmentTrade = !ValidateEquipmentTrade
-		SetToggleOptionValueST(ValidateEquipmentTrade)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_ValidateEquipmentTradeHighlight")
-	endEvent
-endState
-
-state BM_isMaleGuardEnabledST
-	event OnSelectST()
-		bool value = !(BM_isMaleGuardEnabled.GetValue() as bool)
-		BM_isMaleGuardEnabled.SetValue(value as float)
-		SetToggleOptionValueST(value)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_BM_isXGuardEnabledHighlight")
-	endEvent
-endState
-
-state BM_isFemaleGuardEnabledST
-	event OnSelectST()
-		bool value = !(BM_isFemaleGuardEnabled.GetValue() as bool)
-		BM_isFemaleGuardEnabled.SetValue(value as float)
-		SetToggleOptionValueST(value)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_BM_isXGuardEnabledHighlight")
-	endEvent
-endState
-
-state isWaterDamageEnabledST
-	event OnSelectST()
-		isWaterDamageEnabled = !isWaterDamageEnabled
-		SetToggleOptionValueST(isWaterDamageEnabled)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_isWaterDamageEnabledHighlight")
-	endEvent
-endState
-
-state thaneImmunityUniversalST
-	event OnSelectST()
-		thaneImmunityUniversal = !thaneImmunityUniversal
-		SessionModified = true
-		SetToggleOptionValueST(thaneImmunityUniversal)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_thaneImmunityUniversalHighlight")
-	endEvent
-endState
-
-state LicenseStatusKeyST
-	event OnKeyMapChangeST(int newKeyCode, string conflictControl, string conflictName)
-		If BypassKeyCodeConflict(conflictControl, conflictName)
-			bmlUtility.KeyChangeOnPlayer(LicenseStatusKey, newKeyCode)
-			LicenseStatusKey = newKeyCode
-			SetKeyMapOptionValueST(LicenseStatusKey)
-		EndIf
-	endEvent
-	event OnDefaultST()
-		bmlUtility.KeyChangeOnPlayer(LicenseStatusKey, -1)
-		LicenseStatusKey = -1
-		SetKeyMapOptionValueST(LicenseStatusKey)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_LicenseStatusKeyHighlight")
-	endEvent
-endState
-
-Bool Function BypassKeyCodeConflict(string conflictControl, string conflictName)
-	If ConflictControl != ""
-		
-		If ConflictName != ""
-			ConflictName = "(" + ConflictName + ")"
-		EndIf
-
-		Return ShowMessage("$LPO_KeyMapConflictMessage_{" + ConflictControl + "}{" + ConflictName + "}", True)		
-	EndIf
-	Return True
-EndFunction
-
-String Function GetCustomControl(int keyCode)
-	If keyCode == LicenseStatusKey
-		Return "$LPO_LicenseStatusKey"
-	EndIf
-EndFunction
-
-state LicenseLimitST
-	event OnSliderOpenST()
-		SetSliderDialogStartValue(LicenseLimit)
-		SetSliderDialogDefaultValue(0.0)
-		SetSliderDialogRange(0.0, bmlUtility.BM_LicenseBooks.GetSize() - 1.0)
-		SetSliderDialogInterval(1.0)
-	endEvent
-	event OnSliderAcceptST(float value)
-		LicenseLimit = value as int
-		bmlUtility.refreshActivationLimit()
-		SetSliderOptionValueST(LicenseLimit, "{0}")
-	endEvent
-	event OnDefaultST()
-		LicenseLimit = 0
-		SetSliderOptionValueST(LicenseLimit, "{0}")
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_LicenseLimitHighlight")
-	endEvent
-endState
-
-state LicenseCooldownST
-	event OnSliderOpenST()
-		SetSliderDialogStartValue(LicenseCooldown)
-		SetSliderDialogDefaultValue(0.0)
-		SetSliderDialogRange(0.0, 60.0)
-		SetSliderDialogInterval(1.0)
-	endEvent
-	event OnSliderAcceptST(float value)
-		LicenseCooldown = value
-		SetSliderOptionValueST(LicenseCooldown, "{0} day(s)")
-	endEvent
-	event OnDefaultST()
-		LicenseCooldown = 0
-		SetSliderOptionValueST(LicenseCooldown, "{0} day(s)")
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_LicenseCooldownHighlight")
-	endEvent
-endState
-
-state LifetimeMultiplierST
-	event OnSliderOpenST()
-		SetSliderDialogStartValue(LifetimeMultiplier)
-		SetSliderDialogDefaultValue(1.0)
-		SetSliderDialogRange(1.0, 10.0)
-		SetSliderDialogInterval(0.1)
-	endEvent
-	event OnSliderAcceptST(float value)
-		LifetimeMultiplier = value
-		recalculateCosts()
-		updateGlobals()
-		SetSliderOptionValueST(LifetimeMultiplier, "{1}x")
-	endEvent
-	event OnDefaultST()
-		LifetimeMultiplier = 1.0
-		SetSliderOptionValueST(LifetimeMultiplier, "{1}x")
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_LifetimeMultiplierHighlight")
-	endEvent
-endState
-
-state LicenseRenewalST
-	event OnSelectST()
-		LicenseRenewal = !LicenseRenewal
-		SetToggleOptionValueST(LicenseRenewal)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_LicenseRenewalHighlight")
-	endEvent
-endState
-
-state GameMessageST
-	event OnSelectST()
-		GameMessage = !GameMessage
-		SetToggleOptionValueST(GameMessage)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_GameMessageHighlight")
-	endEvent
-endState
-
-state LogNotificationST
-	event OnSelectST()
-		LogNotification = !LogNotification
-		SetToggleOptionValueST(LogNotification)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_LogNotificationHighlight")
-	endEvent
-endState
-
-state LogTraceST
-	event OnSelectST()
-		LogTrace = !LogTrace
-		SetToggleOptionValueST(LogTrace)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_LogTraceHighlight")
-	endEvent
-endState
-
-state ConfigWarnST
-	event OnSelectST()
-		ConfigWarn = !ConfigWarn
-		SetToggleOptionValueST(ConfigWarn)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_ConfigWarnHighlight")
-	endEvent
-endState
-
-state allowJailQuestNodesST
-	event OnSelectST()
-		allowJailQuestNodes = !allowJailQuestNodes
-		SetToggleOptionValueST(allowJailQuestNodes)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_allowJailQuestNodesHighlight")
-	endEvent
-endState
 
 state isArmorLicenseFeatureEnabledST
 	event OnSelectST()
@@ -2049,258 +2094,51 @@ state thaneImmunityInsuranceST
 	endEvent
 endState
 
-state FineBaseST
-	event OnSliderOpenST()
-		SetSliderDialogStartValue(FineBase)
-		SetSliderDialogDefaultValue(250.0)
-		SetSliderDialogRange(0.0, 1000.0)
-		SetSliderDialogInterval(25.0)
-	endEvent
-	event OnSliderAcceptST(float value)
-		FineBase = value as int
-		SetSliderOptionValueST(FineBase, "{0} gold")
-	endEvent
-	event OnDefaultST()
-		FineBase = 250
-		SetSliderOptionValueST(FineBase, "{0} gold")
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_FineBaseHighlight")
-	endEvent
-endState
+; ----------------------------------------
 
-state FinePercentageST
-	event OnSliderOpenST()
-		SetSliderDialogStartValue(FinePercentage)
-		SetSliderDialogDefaultValue(25.0)
-		SetSliderDialogRange(0.0, 100.0)
-		SetSliderDialogInterval(0.5)
-	endEvent
-	event OnSliderAcceptST(float value)
-		FinePercentage = value
-		SetSliderOptionValueST(FinePercentage, "{1}%")
-	endEvent
-	event OnDefaultST()
-		FinePercentage = 25.0
-		SetSliderOptionValueST(FinePercentage, "{1}%")
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_FinePercentageHighlight")
-	endEvent
-endState
+Function BuildPage()
+	GoToState("PageST_Splash")
+EndFunction
 
-state fineAddsToBountyST
-	event OnSelectST()
-		fineAddsToBounty = !fineAddsToBounty
-		SetToggleOptionValueST(fineAddsToBounty)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_fineAddsToBountyHighlight")
-	endEvent
-endState
-
-state isConfiscateFeatureEnabledST
-	event OnSelectST()
-		isConfiscateFeatureEnabled = !isConfiscateFeatureEnabled
-		SetOptionFlagsST((!isConfiscateFeatureEnabled) as int, true, "isConfiscateInventoryFeatureEnabledST")
-		SetToggleOptionValueST(isConfiscateFeatureEnabled)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_isConfiscateFeatureEnabledHighlight")
-	endEvent
-endState
-
-state isConfiscateInventoryFeatureEnabledST
-	event OnSelectST()
-		isConfiscateInventoryFeatureEnabled = !isConfiscateInventoryFeatureEnabled
-		SetToggleOptionValueST(isConfiscateInventoryFeatureEnabled)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_isConfiscateInventoryFeatureEnabledHighlight")
-	endEvent
-endState
-
-state equipDDOnViolationST
-	event OnSelectST()
-		equipDDOnViolation = !equipDDOnViolation
-		SetOptionFlagsST((!equipDDOnViolation) as int, true, "ddEquipChanceST")
-		SetToggleOptionValueST(equipDDOnViolation)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_equipDDOnViolationHighlight")
-	endEvent
-endState
-
-state ddEquipChanceST
-	event OnSliderOpenST()
-		SetSliderDialogStartValue(ddEquipChance)
-		SetSliderDialogDefaultValue(50)
-		SetSliderDialogRange(0, 100)
-		SetSliderDialogInterval(1)
-	endEvent
-	event OnSliderAcceptST(float value)
-		ddEquipChance = value as int
-		SetSliderOptionValueST(ddEquipChance, "{0}%")
-	endEvent
-	event OnDefaultST()
-		ddEquipChance = 50
-		SetSliderOptionValueST(ddEquipChance, "{0}%")
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_ddEquipChanceHighlight")
-	endEvent
-endState
-
-state ddFilterST
-	event OnMenuOpenST()
-		SetMenuDialogOptions(ddFilterList)
-		SetMenuDialogStartIndex(ddFilter)
-		SetMenuDialogDefaultIndex(0)
-	endEvent
-	event OnMenuAcceptST(int index)
-		ddFilter = index
-		SetMenuOptionValueST(ddFilterList[ddFilter])
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_ddFilterHighlight")
-	endEvent
-EndState
-
-state ShowCurseTattoosST
-	event OnSelectST()
-		ShowCurseTattoos = !ShowCurseTattoos
-		SetOptionFlagsST((!ShowCurseTattoos) as int, true, "Curse_ColorST")
-		SetOptionFlagsST((!ShowCurseTattoos) as int, true, "Curse_GlowST")
-		SetOptionFlagsST((!ShowCurseTattoos) as int, true, "Curse_AlphaST")
-		SetOptionFlagsST((!ShowCurseTattoos) as int, true, "Curse_NeckST")
-		SetOptionFlagsST((!ShowCurseTattoos) as int, true, "Curse_TorsoST")
-		SetOptionFlagsST((!ShowCurseTattoos) as int, true, "Curse_ArmsST")
-		SetOptionFlagsST((!ShowCurseTattoos) as int, true, "Curse_LegsST")
-		SetOptionFlagsST((!ShowCurseTattoos) as int, false, "Curse_ReduceSlotUsageST")
-		SetToggleOptionValueST(ShowCurseTattoos)
-	endEvent
-endState
-
-state Curse_ColorST
-	event OnColorOpenST()
-        SetColorDialogStartColor(Curse_Color)
-		SetColorDialogDefaultColor(0x99FFFF)
-	endEvent
-    event OnColorAcceptST(int value)
-        Curse_Color = value
-		SetColorOptionValueST(Curse_Color)
-    endEvent
-	event OnDefaultST()
-		Curse_Color = 0x99FFFF
-		SetColorOptionValueST(Curse_Color)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_Curse_ColorHighlight")
-	endEvent
-endState
-
-state Curse_GlowST
-	event OnColorOpenST()
-        SetColorDialogStartColor(Curse_Glow)
-		SetColorDialogDefaultColor(0x007A87)
-	endEvent
-    event OnColorAcceptST(int value)
-        Curse_Glow = value
-		SetColorOptionValueST(Curse_Glow)
-    endEvent
-	event OnDefaultST()
-		Curse_Glow = 0x007A87
-		SetColorOptionValueST(Curse_Glow)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_Curse_GlowHighlight")
-	endEvent
-endState
-
-state Curse_AlphaST
-	event OnSliderOpenST()
-		SetSliderDialogStartValue(Curse_Alpha)
-		SetSliderDialogDefaultValue(1.0)
-		SetSliderDialogRange(0.0, 1.0)
-		SetSliderDialogInterval(0.1)
-	endEvent
-	event OnSliderAcceptST(float value)
-		Curse_Alpha = value
-		SetSliderOptionValueST(Curse_Alpha, "{1}")
-	endEvent
-	event OnDefaultST()
-		Curse_Alpha = 100
-		SetSliderOptionValueST(Curse_Alpha, "{1}")
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_Curse_AlphaHighlight")
-	endEvent
-endState
-
-state Curse_NeckST
-	event OnSelectST()
-		Curse_Neck = !Curse_Neck
-		licenses.PopulateCursedTattoosArray()
-		SetToggleOptionValueST(Curse_Neck)
-	endEvent
-endState
-
-state Curse_TorsoST
-	event OnSelectST()
-		Curse_Torso = !Curse_Torso
-		licenses.PopulateCursedTattoosArray()
-		SetToggleOptionValueST(Curse_Torso)
-	endEvent
-endState
-
-state Curse_ArmsST
-	event OnSelectST()
-		Curse_Arms = !Curse_Arms
-		licenses.PopulateCursedTattoosArray()
-		SetToggleOptionValueST(Curse_Arms)
-	endEvent
-endState
-
-state Curse_LegsST
-	event OnSelectST()
-		Curse_Legs = !Curse_Legs
-		licenses.PopulateCursedTattoosArray()
-		SetToggleOptionValueST(Curse_Legs)
-	endEvent
-endState
-
-state Curse_ReduceSlotUsageST
-	event OnSelectST()
-		Curse_ReduceSlotUsage = !Curse_ReduceSlotUsage
-		licenses.PopulateCursedTattoosArray()
-		SetToggleOptionValueST(Curse_ReduceSlotUsage)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_Curse_ReduceSlotUsageHighlight")
-	endEvent
-endState
-
-state RefreshTattoosST
-	event OnSelectST()
-		SetTextOptionValueST("$LPO_Processing")
-		ShowMessage("$LPO_RefreshTattoosMessage1", false)
-		bmlUtility.RefreshTattoos()
-		bmlUtility.LogNotification("Refreshed tattoos.", true)
-	endEvent
-	event OnHighlightST()
-		SetInfoText("$LPO_RefreshTattoosHighlight")
-	endEvent
-endState
-
-String Function GetBoolString(Bool varb, String id = "")
-	if varb
-		if id
-			return "$LPO_Enabled{" + id + "}"
-		endIf
-		return "$LPO_Enabled"
-	else
-		return "$LPO_Disabled"
+Function StartupLicenses()
+	Licenses_State.SetValue(-1.0)
+	bmlUtility.reset()
+	bmlUtility.stop()
+	while !bmlUtility.IsStopped()
+		Utility.Wait(0.1)
+	endWhile
+	if bmlUtility.start()
+		bmlUtility.Startup(GetIntValue(config, "!!doautoload") == 1)
 	endIf
+EndFunction
+
+Function ShutdownLicenses()
+	Licenses_State.SetValue(-1.0)
+	; Remove currently held license book items
+	Actor ActorRef = licenses.PlayerActorRef
+
+	int i = bmlUtility.BM_LicenseBooks.GetSize()
+	while i
+		i -= 1
+		ActorRef.removeItem(bmlUtility.BM_LicenseBooks.GetAt(i), ActorRef.getItemCount(bmlUtility.BM_LicenseBooks.GetAt(i)))
+	endWhile
+	; Remove Nullify Magicka
+	licenses.RemoveNullifyMagicka(true)
+	; shutdown
+	bmlUtility.Shutdown()
+EndFunction
+
+Function VersionUpdate()
+	if CheckVersionConflict()
+		if ConfigWarn && MessageConfigWarn.Show() == 0
+			bmlUtility.ResetMCM()
+			return
+		else
+			bmlUtility.LogNotification("Detected potential config version conflict.", true)
+		endIf
+	endIf
+	OnConfigInit()
+	bmlUtility.LogNotification("Updated internal configuration for " + GetModVersion(), true)
 EndFunction
 
 Function recalculateCosts(int i = -1)
