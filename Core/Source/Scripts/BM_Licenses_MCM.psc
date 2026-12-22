@@ -574,16 +574,11 @@ Function ShowPage5()
 	AddHeaderOption("$LPO_GlobalBasis")
 	AddHeaderOption("$LPO_TerritorialBasis")
 
-	EnforcementBasisOID = new Int[13]
+	EnforcementBasisOID = new Int[128]
 	Int i = 0
-	While i < EnforcementBasisOID.Length
-		If TerritorialBasis[i]
-			AddEmptyOption()
-			EnforcementBasisOID[i] = AddTextOption(bmlUtility.LicenseMID[i], "")
-		Else
-			EnforcementBasisOID[i] = AddTextOption(bmlUtility.LicenseMID[i], "")
-			AddEmptyOption()
-		EndIf
+	While i < bmlUtility.LicenseMID.Length
+		EnforcementBasisOID[i] = AddTextOption(bmlUtility.LicenseMID[i], "&gt;", ((TerritorialBasis[i]) as int) * 2)
+		EnforcementBasisOID[i + 64] = AddTextOption(bmlUtility.LicenseMID[i], "", ((!TerritorialBasis[i]) as int) * 2)
 		i += 1
 	EndWhile
 	GoToState("EnforcementBasisST")
@@ -689,9 +684,10 @@ EndFunction
 
 state EnforcementBasisST
 	Event OnOptionSelect(Int OptionID)
-		Int i = EnforcementBasisOID.Find(OptionID)
+		Int i = EnforcementBasisOID.Find(OptionID) % 64
 		TerritorialBasis[i] = (!(TerritorialBasis[i] as Bool)) as Int
-		ForcePageReset()
+		SetOptionFlags(EnforcementBasisOID[i], ((TerritorialBasis[i]) as int) * 2, true)
+		SetOptionFlags(EnforcementBasisOID[i + 64], ((!TerritorialBasis[i]) as int) * 2)
 	EndEvent
 	Event OnOptionHighlight(Int OptionID)
 		Int i = EnforcementBasisOID.Find(OptionID)
