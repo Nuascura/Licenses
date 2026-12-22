@@ -524,7 +524,7 @@ bool Property ArmorLicense
         int i = bmlUtility.GetEnforcementLocIndex(0)
         armorLicenseExpirationTime = armorLicenseExpirationTimeArr[i]
         armorLicenseCooldownTime = armorLicenseCooldownTimeArr[i]
-        Return armorLicenseExpirationTime != -1.0 && LicenseLocs[0].HasForm(LicenseEnforcementLocs[0].GetAt(i))
+        Return armorLicenseExpirationTime != -1.0 && LicenseLocs[0].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
         int i = bmlUtility.GetEnforcementLocIndex(0)
@@ -540,7 +540,7 @@ bool Property BikiniLicense
         int i = bmlUtility.GetEnforcementLocIndex(1)
         bikiniLicenseExpirationTime = bikiniLicenseExpirationTimeArr[i]
         bikiniLicenseCooldownTime = bikiniLicenseCooldownTimeArr[i]
-        Return bikiniLicenseExpirationTime != -1.0 && LicenseLocs[1].HasForm(LicenseEnforcementLocs[1].GetAt(i))
+        Return bikiniLicenseExpirationTime != -1.0 && LicenseLocs[1].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
         int i = bmlUtility.GetEnforcementLocIndex(1)
@@ -556,7 +556,7 @@ bool Property BikiniExemption
         int i = bmlUtility.GetEnforcementLocIndex(2)
         bikiniExemptionExpirationTime = bikiniExemptionExpirationTimeArr[i]
         bikiniExemptionCooldownTime = bikiniExemptionCooldownTimeArr[i]
-        Return bikiniExemptionExpirationTime != -1.0 && LicenseLocs[2].HasForm(LicenseEnforcementLocs[2].GetAt(i))
+        Return bikiniExemptionExpirationTime != -1.0 && LicenseLocs[2].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
         int i = bmlUtility.GetEnforcementLocIndex(2)
@@ -572,7 +572,7 @@ bool Property ClothingLicense
         int i = bmlUtility.GetEnforcementLocIndex(3)
         clothingLicenseExpirationTime = clothingLicenseExpirationTimeArr[i]
         clothingLicenseCooldownTime = clothingLicenseCooldownTimeArr[i]
-        Return clothingLicenseExpirationTime != -1.0 && LicenseLocs[3].HasForm(LicenseEnforcementLocs[3].GetAt(i))
+        Return clothingLicenseExpirationTime != -1.0 && LicenseLocs[3].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
         int i = bmlUtility.GetEnforcementLocIndex(3)
@@ -588,7 +588,7 @@ bool Property MagicLicense
         int i = bmlUtility.GetEnforcementLocIndex(4)
         magicLicenseExpirationTime = magicLicenseExpirationTimeArr[i]
         magicLicenseCooldownTime = magicLicenseCooldownTimeArr[i]
-        Return magicLicenseExpirationTime != -1.0 && LicenseLocs[4].HasForm(LicenseEnforcementLocs[4].GetAt(i))
+        Return magicLicenseExpirationTime != -1.0 && LicenseLocs[4].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
         int i = bmlUtility.GetEnforcementLocIndex(4)
@@ -604,7 +604,7 @@ bool Property WeaponLicense
         int i = bmlUtility.GetEnforcementLocIndex(5)
         weaponLicenseExpirationTime = weaponLicenseExpirationTimeArr[i]
         weaponLicenseCooldownTime = weaponLicenseCooldownTimeArr[i]
-        Return weaponLicenseExpirationTime != -1.0 && LicenseLocs[5].HasForm(LicenseEnforcementLocs[5].GetAt(i))
+        Return weaponLicenseExpirationTime != -1.0 && LicenseLocs[5].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
         int i = bmlUtility.GetEnforcementLocIndex(5)
@@ -620,7 +620,7 @@ bool Property CraftingLicense
         int i = bmlUtility.GetEnforcementLocIndex(6)
         craftingLicenseExpirationTime = craftingLicenseExpirationTimeArr[i]
         craftingLicenseCooldownTime = craftingLicenseCooldownTimeArr[i]
-        Return craftingLicenseExpirationTime != -1.0 && LicenseLocs[6].HasForm(LicenseEnforcementLocs[6].GetAt(i))
+        Return craftingLicenseExpirationTime != -1.0 && LicenseLocs[6].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
         int i = bmlUtility.GetEnforcementLocIndex(6)
@@ -636,7 +636,7 @@ bool Property TravelPermit
         int i = bmlUtility.GetEnforcementLocIndex(7)
         travelPermitExpirationTime = travelPermitExpirationTimeArr[i]
         travelPermitCooldownTime = travelPermitCooldownTimeArr[i]
-        Return travelPermitExpirationTime != -1.0 && LicenseLocs[7].HasForm(LicenseEnforcementLocs[7].GetAt(i))
+        Return travelPermitExpirationTime != -1.0 && LicenseLocs[7].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
         int i = bmlUtility.GetEnforcementLocIndex(7)
@@ -652,7 +652,7 @@ bool Property CollarExemption
         int i = bmlUtility.GetEnforcementLocIndex(8)
         collarExemptionExpirationTime = collarExemptionExpirationTimeArr[i]
         collarExemptionCooldownTime = collarExemptionCooldownTimeArr[i]
-        Return collarExemptionExpirationTime != -1.0 && LicenseLocs[8].HasForm(LicenseEnforcementLocs[8].GetAt(i))
+        Return collarExemptionExpirationTime != -1.0 && LicenseLocs[8].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
         int i = bmlUtility.GetEnforcementLocIndex(8)
@@ -668,7 +668,7 @@ bool Property Insurance
         int i = bmlUtility.GetEnforcementLocIndex(9)
         insuranceExpirationTime = insuranceExpirationTimeArr[i]
         insuranceCooldownTime = insuranceCooldownTimeArr[i]
-        Return insuranceExpirationTime != -1.0 && LicenseLocs[9].HasForm(LicenseEnforcementLocs[9].GetAt(i))
+        Return insuranceExpirationTime != -1.0 && LicenseLocs[9].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
         int i = bmlUtility.GetEnforcementLocIndex(9)
@@ -684,7 +684,7 @@ bool Property CurfewExemption
         int i = bmlUtility.GetEnforcementLocIndex(10)
         curfewExemptionExpirationTime = curfewExemptionExpirationTimeArr[i]
         curfewExemptionCooldownTime = curfewExemptionCooldownTimeArr[i]
-        Return curfewExemptionExpirationTime != -1.0 && LicenseLocs[10].HasForm(LicenseEnforcementLocs[10].GetAt(i))
+        Return curfewExemptionExpirationTime != -1.0 && LicenseLocs[10].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
         int i = bmlUtility.GetEnforcementLocIndex(10)
@@ -700,7 +700,7 @@ bool Property TradingLicense
         int i = bmlUtility.GetEnforcementLocIndex(11)
         tradingLicenseExpirationTime = tradingLicenseExpirationTimeArr[i]
         tradingLicenseCooldownTime = tradingLicenseCooldownTimeArr[i]
-        Return tradingLicenseExpirationTime != -1.0 && LicenseLocs[11].HasForm(LicenseEnforcementLocs[11].GetAt(i))
+        Return tradingLicenseExpirationTime != -1.0 && LicenseLocs[11].HasForm(bmlUtility.BM_Holds.GetAt(i))
     EndFunction
     Function Set(bool value)
         int i = bmlUtility.GetEnforcementLocIndex(11)
