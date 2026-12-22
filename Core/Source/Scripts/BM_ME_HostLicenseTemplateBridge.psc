@@ -6,17 +6,23 @@ BM_Licenses Property licenses Auto
 BM_Licenses_MCM Property bmlmcm auto
 BM_Licenses_Utility Property bmlUtility Auto
 
-Function InventoryStateChange(Bool heldState)
+Function InventoryStateChange(Bool heldState, FormList kList)
     bmlUtility.LogTrace("Failed to process new license inventory state. Host MGEF is associated with an unsigned license.")
 EndFunction
 
-Bool Function IsLicenseActive()
+Bool Function IsLicenseActive(FormList kList)
     bmlUtility.LogTrace("Failed to get license activation state. Host MGEF is associated with an unsigned license.")
     return FALSE
 EndFunction
 
-Function PushStatusUpdate(Bool abHeldState, Int ID)
-    InventoryStateChange(abHeldState)
+; ------------------------------
+
+Function PushStatusUpdate(Int ID, Bool abHeldState, FormList kList)
+    if bmlUtility.enforcementLocIndex == -1
+        return
+    endIf
+
+    InventoryStateChange(abHeldState, kList)
     if abHeldState
         SendCustomEvent_SingleInt("BM-LPO_LicenseAdded", ID)
     else
@@ -27,133 +33,143 @@ EndFunction
 
 ; ------------------------------
 
+Bool Function IsLocActive(Int ID, FormList kList)
+    return kList.HasForm(bmlUtility.BM_Holds.GetAt(bmlUtility.GetEnforcementLocIndex(ID)))
+EndFunction
+
+Bool Function IsEnforcementLocActive(Int ID, FormList kList)
+    return kList.HasForm(bmlUtility.enforcementLoc)
+EndFunction
+
+; ------------------------------
+
 State LicenseBridge_0
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasArmorLicense
-            licenses.hasArmorLicense = ActualizeValue("ArmorLicense", heldState, bmlmcm.isArmorLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[0].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasArmorLicense = ActualizeValue("ArmorLicense", heldState, bmlmcm.isArmorLicenseFeatureEnabled && IsEnforcementLocActive(0, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return bmlmcm.isArmorLicenseFeatureEnabled && ((licenses.armorLicenseExpirationTime != -1.0) || licenses.hasArmorLicense)
+    Bool Function IsLicenseActive(FormList kList)
+        return bmlmcm.isArmorLicenseFeatureEnabled && IsLocActive(0, kList)
     EndFunction
 EndState
 State LicenseBridge_1
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasBikiniLicense
-            licenses.hasBikiniLicense = ActualizeValue("BikiniLicense", heldState, bmlmcm.isBikiniLicenseFeatureEnabled == 1 && licenses.LicenseEnforcementLocs[1].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasBikiniLicense = ActualizeValue("BikiniLicense", heldState, bmlmcm.isBikiniLicenseFeatureEnabled == 1 && IsEnforcementLocActive(1, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return (bmlmcm.isBikiniLicenseFeatureEnabled == 1) && ((licenses.bikiniLicenseExpirationTime != -1.0) || licenses.hasBikiniLicense)
+    Bool Function IsLicenseActive(FormList kList)
+        return (bmlmcm.isBikiniLicenseFeatureEnabled == 1) && IsLocActive(1, kList)
     EndFunction
 EndState
 State LicenseBridge_2
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasBikiniExemption
-            licenses.hasBikiniExemption = ActualizeValue("BikiniExemption", heldState, bmlmcm.isBikiniLicenseFeatureEnabled == 2 && licenses.LicenseEnforcementLocs[2].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasBikiniExemption = ActualizeValue("BikiniExemption", heldState, bmlmcm.isBikiniLicenseFeatureEnabled == 2 && IsEnforcementLocActive(2, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return (bmlmcm.isBikiniLicenseFeatureEnabled == 2) && ((licenses.bikiniExemptionExpirationTime != -1.0) || licenses.hasBikiniExemption)
+    Bool Function IsLicenseActive(FormList kList)
+        return (bmlmcm.isBikiniLicenseFeatureEnabled == 2) && IsLocActive(2, kList)
     EndFunction
 EndState
 State LicenseBridge_3
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasClothingLicense
-            licenses.hasClothingLicense = ActualizeValue("ClothingLicense", heldState, bmlmcm.isClothingLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[3].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasClothingLicense = ActualizeValue("ClothingLicense", heldState, bmlmcm.isClothingLicenseFeatureEnabled && IsEnforcementLocActive(3, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return bmlmcm.isClothingLicenseFeatureEnabled && ((licenses.clothingLicenseExpirationTime != -1.0) || licenses.hasClothingLicense)
+    Bool Function IsLicenseActive(FormList kList)
+        return bmlmcm.isClothingLicenseFeatureEnabled && IsLocActive(3, kList)
     EndFunction
 EndState
 State LicenseBridge_4
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasMagicLicense
-            licenses.hasMagicLicense = ActualizeValue("MagicLicense", heldState, bmlmcm.isMagicLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[4].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasMagicLicense = ActualizeValue("MagicLicense", heldState, bmlmcm.isMagicLicenseFeatureEnabled && IsEnforcementLocActive(4, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return bmlmcm.isMagicLicenseFeatureEnabled && ((licenses.magicLicenseExpirationTime != -1.0) || licenses.hasMagicLicense)
+    Bool Function IsLicenseActive(FormList kList)
+        return bmlmcm.isMagicLicenseFeatureEnabled && IsLocActive(4, kList)
     EndFunction
 EndState
 State LicenseBridge_5
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasWeaponLicense
-            licenses.hasWeaponLicense = ActualizeValue("WeaponLicense", heldState, bmlmcm.isWeaponLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[5].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasWeaponLicense = ActualizeValue("WeaponLicense", heldState, bmlmcm.isWeaponLicenseFeatureEnabled && IsEnforcementLocActive(5, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return bmlmcm.isWeaponLicenseFeatureEnabled && ((licenses.weaponLicenseExpirationTime != -1.0) || licenses.hasWeaponLicense)
+    Bool Function IsLicenseActive(FormList kList)
+        return bmlmcm.isWeaponLicenseFeatureEnabled && IsLocActive(5, kList)
     EndFunction
 EndState
 State LicenseBridge_6
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasCraftingLicense
-            licenses.hasCraftingLicense = ActualizeValue("CraftingLicense", heldState, bmlmcm.isCraftingLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[6].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasCraftingLicense = ActualizeValue("CraftingLicense", heldState, bmlmcm.isCraftingLicenseFeatureEnabled && IsEnforcementLocActive(6, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return bmlmcm.isCraftingLicenseFeatureEnabled && ((licenses.craftingLicenseExpirationTime != -1.0) || licenses.hasCraftingLicense)
+    Bool Function IsLicenseActive(FormList kList)
+        return bmlmcm.isCraftingLicenseFeatureEnabled && IsLocActive(6, kList)
     EndFunction
 EndState
 State LicenseBridge_7
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasTravelPermit
-            licenses.hasTravelPermit = ActualizeValue("TravelPermit", heldState, bmlmcm.isTravelPermitFeatureEnabled && licenses.LicenseEnforcementLocs[7].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasTravelPermit = ActualizeValue("TravelPermit", heldState, bmlmcm.isTravelPermitFeatureEnabled && IsEnforcementLocActive(7, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return bmlmcm.isTravelPermitFeatureEnabled && ((licenses.travelPermitExpirationTime != -1.0) || licenses.hasTravelPermit)
+    Bool Function IsLicenseActive(FormList kList)
+        return bmlmcm.isTravelPermitFeatureEnabled && IsLocActive(7, kList)
     EndFunction
 EndState
 State LicenseBridge_8
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasCollarExemption
-            licenses.hasCollarExemption = ActualizeValue("CollarExemption", heldState, bmlmcm.isCollarExemptionFeatureEnabled && licenses.LicenseEnforcementLocs[8].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasCollarExemption = ActualizeValue("CollarExemption", heldState, bmlmcm.isCollarExemptionFeatureEnabled && IsEnforcementLocActive(8, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return bmlmcm.isCollarExemptionFeatureEnabled && ((licenses.collarExemptionExpirationTime != -1.0) || licenses.hasCollarExemption)
+    Bool Function IsLicenseActive(FormList kList)
+        return bmlmcm.isCollarExemptionFeatureEnabled && IsLocActive(8, kList)
     EndFunction
 EndState
 State LicenseBridge_9
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasInsurance
-            licenses.hasInsurance = ActualizeValue("Insurance", heldState, bmlmcm.isInsuranceFeatureEnabled && licenses.LicenseEnforcementLocs[9].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasInsurance = ActualizeValue("Insurance", heldState, bmlmcm.isInsuranceFeatureEnabled && IsEnforcementLocActive(9, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return bmlmcm.isInsuranceFeatureEnabled && ((licenses.insuranceExpirationTime != -1.0) || licenses.hasInsurance)
+    Bool Function IsLicenseActive(FormList kList)
+        return bmlmcm.isInsuranceFeatureEnabled && IsLocActive(9, kList)
     EndFunction
 EndState
 State LicenseBridge_10
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasCurfewExemption
-            licenses.hasCurfewExemption = ActualizeValue("CurfewExemption", heldState, bmlmcm.isCurfewExemptionFeatureEnabled && licenses.LicenseEnforcementLocs[10].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasCurfewExemption = ActualizeValue("CurfewExemption", heldState, bmlmcm.isCurfewExemptionFeatureEnabled && IsEnforcementLocActive(10, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return bmlmcm.isCurfewExemptionFeatureEnabled && ((licenses.curfewExemptionExpirationTime != -1.0) || licenses.hasCurfewExemption)
+    Bool Function IsLicenseActive(FormList kList)
+        return bmlmcm.isCurfewExemptionFeatureEnabled && IsLocActive(10, kList)
     EndFunction
 EndState
 State LicenseBridge_11
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasTradingLicense
-            licenses.hasTradingLicense = ActualizeValue("TradingLicense", heldState, bmlmcm.isTradingLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[11].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasTradingLicense = ActualizeValue("TradingLicense", heldState, bmlmcm.isTradingLicenseFeatureEnabled && IsEnforcementLocActive(11, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return bmlmcm.isTradingLicenseFeatureEnabled && ((licenses.tradingLicenseExpirationTime != -1.0) || licenses.hasTradingLicense)
+    Bool Function IsLicenseActive(FormList kList)
+        return bmlmcm.isTradingLicenseFeatureEnabled && IsLocActive(11, kList)
     EndFunction
 EndState
 State LicenseBridge_12
-    Function InventoryStateChange(Bool heldState)
+    Function InventoryStateChange(Bool heldState, FormList kList)
         If heldState != licenses.hasWhoreLicense
-            licenses.hasWhoreLicense = ActualizeValue("WhoreLicense", heldState, bmlmcm.isWhoreLicenseFeatureEnabled && licenses.LicenseEnforcementLocs[12].HasForm(bmlUtility.enforcementLoc))
+            licenses.hasWhoreLicense = ActualizeValue("WhoreLicense", heldState, bmlmcm.isWhoreLicenseFeatureEnabled && IsEnforcementLocActive(12, kList))
         EndIf
     EndFunction
-    Bool Function IsLicenseActive()
-        return bmlmcm.isWhoreLicenseFeatureEnabled && ((licenses.whoreLicenseExpirationTime != -1.0) || licenses.hasWhoreLicense)
+    Bool Function IsLicenseActive(FormList kList)
+        return bmlmcm.isWhoreLicenseFeatureEnabled && IsLocActive(12, kList)
     EndFunction
 EndState

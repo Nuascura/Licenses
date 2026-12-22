@@ -2,31 +2,32 @@ Scriptname BM_ME_HostLicenseTemplate extends activemagiceffect
 
 import BM_API
 
-BM_Licenses_Utility Property bmlUtility Auto
-
-Actor Property TargetActor Auto
 String Property TargetString Auto
 Int Property TargetInteger Auto
 Book Property TargetBook Auto
+FormList Property TargetLocs Auto
+FormList Property TargetEnforcementLocs Auto
+
+Actor TargetActor
+Int TargetActorFID
 BM_ME_HostLicenseTemplateBridge TemplateBridge
 
 Event OnEffectStart(Actor akTarget, Actor akCaster)
     TargetActor = akTarget
+    TargetActorFID = TargetActor.GetFormID()
     TemplateBridge = (self as activemagiceffect) as BM_ME_HostLicenseTemplateBridge
     RegisterEvents()
 
     TemplateBridge.GoToState("LicenseBridge_" + TargetInteger)
 
-    If TemplateBridge.IsLicenseActive()
+    If TemplateBridge.IsLicenseActive(TargetLocs)
         StartLicense()
     EndIf
 EndEvent
 
 State InventoryInactive
     Event OnBeginState()
-        If bmlUtility.enforcementLocIndex != -1
-            TemplateBridge.PushStatusUpdate(false, TargetInteger)
-        EndIf
+        TemplateBridge.PushStatusUpdate(TargetInteger, false, TargetEnforcementLocs)
     EndEvent
     Event OnItemAdded(Form item, int count, ObjectReference itemRef, ObjectReference sourceContainer)
         Utility.Wait(0.1)
@@ -38,9 +39,7 @@ EndState
 
 State InventoryActive
     Event OnBeginState()
-        If bmlUtility.enforcementLocIndex != -1
-            TemplateBridge.PushStatusUpdate(true, TargetInteger)
-        EndIf
+        TemplateBridge.PushStatusUpdate(TargetInteger, true, TargetEnforcementLocs)
     EndEvent
     Event OnItemRemoved(Form item, int count, ObjectReference itemRef, ObjectReference sourceContainer)
         Utility.Wait(0.1)
@@ -78,7 +77,6 @@ EndFunction
 
 Function RegisterEvents()
     AddInventoryEventFilter(TargetBook)
-    Int FID = TargetActor.GetFormID()
-    RegisterForModEvent("BM-LPO_" + TargetString + "_" + FID + "_Activate", "LPO_OnActivate")
-    RegisterForModEvent("BM-LPO_" + TargetString + "_" + FID + "_Deactivate", "LPO_OnDeactivate")
+    RegisterForModEvent("BM-LPO_" + TargetString + "_" + TargetActorFID + "_Activate", "LPO_OnActivate")
+    RegisterForModEvent("BM-LPO_" + TargetString + "_" + TargetActorFID + "_Deactivate", "LPO_OnDeactivate")
 EndFunction
