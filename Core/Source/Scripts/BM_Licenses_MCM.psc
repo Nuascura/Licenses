@@ -358,7 +358,6 @@ EndEvent
 
 Event OnConfigOpen()
 	UnregisterForUpdate()
-	GoToState("")
 
 	SessionModified = false
 	if Licenses_State.GetValue() == 1
@@ -392,37 +391,13 @@ Event OnPageReset(string page)
 		GoToState("PageST_0")
 	elseIf page
 		GoToState("PageST_" + (Pages.Find(page) as string))
+	else
+		GoToState("")
     endIf
 	BuildPage()
 EndEvent
 
 ; ----------------------------------------
-
-State PageST_Splash
-	Event OnBeginState()
-		BuildPage()
-	EndEvent
-	Function BuildPage()
-		SetCursorFillMode(LEFT_TO_RIGHT)
-		SetTitleText("$LPO_Monitor")
-		AddHeaderOption("$LPO_LicenseStatuses")
-		AddTextOption("$LPO_Territory", GetCurrentTerritoryString())
-		Int iSplashFlag
-		int i = 0
-		bool[] LicenseFeatureArr = GetLicenseFeatureArr(self)
-		bool[] hasLicenseArr = GetHasLicenseArr(licenses)
-		float[] ExpirationTimeArr = GetExpirationTimeArr(licenses)
-		float[] CooldownTimeArr = GetCooldownTimeArr(licenses)
-		while i < bmlUtility.LicenseMID.Length
-			iSplashFlag += AddFeatureState(bmlUtility.LicenseMID[i], i, LicenseFeatureArr[i], hasLicenseArr[i], ExpirationTimeArr[i], CooldownTimeArr[i])
-			i += 1
-		endWhile
-
-		if iSplashFlag == 0
-			AddTextOption("$LPO_Splash_Empty", "", OPTION_FLAG_DISABLED)
-		endIf
-	EndFunction
-EndState
 
 State PageST_0
 	Function BuildPage()
@@ -875,8 +850,8 @@ State PageST_5
 		AddHeaderOption("$LPO_GlobalBasis")
 		AddHeaderOption("$LPO_TerritorialBasis")
 		While OID_Index < bmlUtility.LicenseMID.Length
-			OID_Cache[OID_Index] = AddTextOption(bmlUtility.LicenseMID[OID_Index], "&gt;", ((TerritorialBasis[OID_Index]) as int) * 2)
-			OID_Cache[OID_Index + 64] = AddTextOption(bmlUtility.LicenseMID[OID_Index], "", ((!TerritorialBasis[OID_Index]) as int) * 2)
+			OID_Cache[OID_Index] = AddTextOption("$LPO_GlobalBasis_{" + bmlUtility.LicenseMID[OID_Index] + "}", "", ((TerritorialBasis[OID_Index]) as int) * 2)
+			OID_Cache[OID_Index + 64] = AddTextOption("$LPO_TerritorialBasis_{" + bmlUtility.LicenseMID[OID_Index] + "}", "", ((!TerritorialBasis[OID_Index]) as int) * 2)
 			OID_Index += 1
 		EndWhile
 	EndFunction
@@ -2097,7 +2072,24 @@ endState
 ; ----------------------------------------
 
 Function BuildPage()
-	GoToState("PageST_Splash")
+	SetCursorFillMode(LEFT_TO_RIGHT)
+	SetTitleText("$LPO_Monitor")
+	AddHeaderOption("$LPO_LicenseStatuses")
+	AddTextOption("$LPO_Territory", GetCurrentTerritoryString())
+	Int iSplashFlag
+	int i = 0
+	bool[] LicenseFeatureArr = GetLicenseFeatureArr(self)
+	bool[] hasLicenseArr = GetHasLicenseArr(licenses)
+	float[] ExpirationTimeArr = GetExpirationTimeArr(licenses)
+	float[] CooldownTimeArr = GetCooldownTimeArr(licenses)
+	while i < bmlUtility.LicenseMID.Length
+		iSplashFlag += AddFeatureState(bmlUtility.LicenseMID[i], i, LicenseFeatureArr[i], hasLicenseArr[i], ExpirationTimeArr[i], CooldownTimeArr[i])
+		i += 1
+	endWhile
+
+	if iSplashFlag == 0
+		AddTextOption("$LPO_Splash_Empty", "", OPTION_FLAG_DISABLED)
+	endIf
 EndFunction
 
 Function StartupLicenses()
