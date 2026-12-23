@@ -8,6 +8,8 @@ BM_Licenses Property licenses auto
 BM_Licenses_Utility Property bmlUtility Auto
 BM_Licenses_MCM Property bmlmcm auto
 
+String[] Property LicenseNames auto
+
 Actor PlayerRef
 
 Event OnPlayerLoadGame()
@@ -67,8 +69,8 @@ Event OnKeyDown(Int KeyCode)
         bool[] LicenseFeatureArr = GetLicenseFeatureArr(bmlmcm)
         float[] ExpirationTimeArr = GetExpirationTimeArr(licenses)
         float[] CooldownTimeArr = GetCooldownTimeArr(licenses)
-        while i < bmlUtility.LicenseSID.Length
-            WriteOut = WriteOut + WriteFeatureState(bmlUtility.LicenseSID[i], LicenseFeatureArr[i], ExpirationTimeArr[i], CooldownTimeArr[i])
+        while i < LicenseNames.Length
+            WriteOut = WriteOut + WriteFeatureState(LicenseNames[i], LicenseFeatureArr[i], ExpirationTimeArr[i], CooldownTimeArr[i])
             i += 1
         endWhile
         
