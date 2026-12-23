@@ -2114,10 +2114,11 @@ Function ShutdownLicenses()
 	; Remove currently held license book items
 	Actor ActorRef = licenses.PlayerActorRef
 
-	int i = bmlUtility.BM_LicenseBooks.GetSize()
+	int i = bmlUtility.LicenseSID.Length
 	while i
 		i -= 1
 		ActorRef.removeItem(bmlUtility.BM_LicenseBooks.GetAt(i), ActorRef.getItemCount(bmlUtility.BM_LicenseBooks.GetAt(i)))
+		StorageUtil.UnsetIntValue(None, "LPO_" + bmlUtility.LicenseSID[i])
 	endWhile
 	; Remove Nullify Magicka
 	licenses.RemoveNullifyMagicka(true)
@@ -2503,7 +2504,6 @@ Function ImportOverrides()
 EndFunction
 
 Keyword[] Function ImportItemTypeArray(string override_path, keyword kwDefault, keyword kwReference)
-	Debug.Trace("BM_TEST ImportItemTypeArray")
 	If Load(override_path) && IsGood(override_path)
 		String[] kwArray = StringListToArray(override_path, "keyword")
 		If kwArray && kwArray[0]
