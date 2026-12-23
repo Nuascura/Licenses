@@ -89,8 +89,7 @@ Function Startup(Bool abAutoLoad)
     if abAutoLoad && bmlmcm.importConfig(true)
         LogNotification("Auto loaded configuration.", true)
     else
-        bmlmcm.ImportItemTypeBikini()
-        bmlmcm.ImportEnforcementLocLists()
+        bmlmcm.ImportOverrides()
         RefreshFeatures()
     endIf
     RefreshStatus()
@@ -1564,14 +1563,10 @@ Function refreshSavedLocForms()
 EndFunction
 
 Function refreshArrays()
+    licenses.FillItemTypeArrays()
     licenses.PopulateKeywordConfiscationArray()
     licenses.PopulateKeywordExclusionArray()
     licenses.PopulateCursedTattoosArray()
-
-    licenses.FillItemTypeArmor()
-    licenses.FillItemTypeClothing()
-    licenses.FillItemTypeBikini()
-    
     licenses.ValidateArmorSlotArray()
 EndFunction
 ; ------------------------------

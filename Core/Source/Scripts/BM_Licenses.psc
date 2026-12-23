@@ -336,31 +336,31 @@ EndFunction
 ; ------------------------------
 
 ; ---------- Array Setup ----------
-Function FillItemTypeArmor()
-    ItemTypeArmor = new Keyword[2]
-    ItemTypeArmor[0] = BM_LicensesArmorItem
-    ItemTypeArmor[1] = VendorItemArmor
+Function FillItemTypeArrays()
+    if !ItemTypeArmor
+        ItemTypeArmor = GetItemTypeArray(BM_LicensesArmorItem, VendorItemArmor)
+    endIf
+    if !ItemTypeClothing
+        ItemTypeClothing = GetItemTypeArray(BM_LicensesClothingItem, VendorItemClothing)
+    endIf
+    if !ItemTypeBikini
+        ItemTypeBikini = GetItemTypeArray(BM_LicensesBikiniItem, Keyword.GetKeyword("EroticArmor"))
+    endIf
 EndFunction
 
-Function FillItemTypeClothing()
-    ItemTypeClothing = new Keyword[2]
-    ItemTypeClothing[0] = BM_LicensesClothingItem
-    ItemTypeClothing[1] = VendorItemClothing
-EndFunction
-
-Function FillItemTypeBikini()
-    ; May be subject to override
-    ItemTypeBikini = new Keyword[2]
-    ItemTypeBikini[0] = BM_LicensesBikiniItem
-    ItemTypeBikini[1] = Keyword.GetKeyword("EroticArmor")
+Keyword[] Function GetItemTypeArray(Keyword kwDefault, Keyword kwReference)
+    Keyword[] ItemTypeArray = new Keyword[2]
+    ItemTypeArray[0] = kwDefault
+    ItemTypeArray[1] = kwReference
+    Return ItemTypeArray
 EndFunction
 
 Function FillLicenseEnforcementLocs()
-    ; May be subject to override
     int i = LicenseEnforcementLocs.Length
     Form[] locArray = bmlUtility.BM_Holds.toArray()
     while i
         i -= 1
+        LicenseEnforcementLocs[i].Revert()
         LicenseEnforcementLocs[i].AddForms(locArray)
     endWhile
 EndFunction

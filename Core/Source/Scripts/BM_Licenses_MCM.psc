@@ -7,6 +7,8 @@ GlobalVariable Property GameDaysPassed auto
 bool Property SessionModified auto
 Message Property MessageConfigWarn  Auto  
 string config = "../../../Interface/Licenses/Settings.json"
+string override_ItemTypeArmor = "../../../Interface/Licenses/override_ItemTypeArmor.json"
+string override_ItemTypeClothing = "../../../Interface/Licenses/override_ItemTypeClothing.json"
 string override_ItemTypeBikini = "../../../Interface/Licenses/override_ItemTypeBikini.json"
 string override_LicenseEnforcementLocs = "../../../Interface/Licenses/override_LicenseEnforcementLocs.json"
 string[] ModVersionCache
@@ -346,9 +348,6 @@ Event OnConfigInit()
 EndEvent
 
 Event OnConfigRegister()
-	if JsonExists(config)
-		Load(config)
-	endIf
 	bmlUtility.LogNotification("Installed Licenses " + GetModVersion(), true)
 	bmlUtility.LogTrace("Installed Licenses " + GetModVersion(), true)
 	if Licenses_State.GetValue() == 0 && GetIntValue(config, "!!doautostart") == 1
@@ -1241,11 +1240,17 @@ EndState
 
 State AutoStartST
 	Event OnBeginState()
+		if JsonExists(config)
+			Load(config)
+		endIf
 		RegisterForSingleUpdate(10.0)
 	EndEvent
 	Event OnUpdate()
 		StartupLicenses()
 		GoToState("")
+	EndEvent
+	Event OnEndState()
+		Unload(config)
 	EndEvent
 EndState
 
@@ -2301,7 +2306,11 @@ Bool Function exportConfig()
 	SetIntValue(config, "allowJailQuestNodes", allowJailQuestNodes as int)
 	SetFloatValue(config, "standardEventDelay", standardEventDelay)
 
+	; External
+	CreateOverrides()
+
 	Save(config)
+	Unload(config)
 	ShowMessage("$LPO_ExportConfigMessage3", false)
 	return true
 EndFunction
@@ -2465,9 +2474,8 @@ Bool Function importConfig(Bool abSilent = false)
 	allowJailQuestNodes = GetIntValue(config, "allowJailQuestNodes", allowJailQuestNodes as int) as Bool
 	standardEventDelay = GetFloatValue(config, "standardEventDelay", standardEventDelay)
 
-	; External - Arrays
-	ImportItemTypeBikini()
-	ImportEnforcementLocLists()
+	; External
+	ImportOverrides()
 
 	; Import done
 	; Activate and refresh settings
@@ -2482,49 +2490,82 @@ Bool Function importConfig(Bool abSilent = false)
 			ShowMessage("$LPO_ImportConfigMessage5", false)
 		endIf
 	endIf
+
+	Unload(config)
 	Return true
 EndFunction
 
-Function ImportItemTypeBikini()
-    If Load(override_ItemTypeBikini) && IsGood(override_ItemTypeBikini)
-        String[] kwArray = StringListToArray(override_ItemTypeBikini, "keyword")
-        If kwArray && kwArray[0]
-            licenses.ItemTypeBikini = new Keyword[128]
-            licenses.ItemTypeBikini[0] = licenses.BM_LicensesBikiniItem
-            int i = 0
-			while i < kwArray.length && (i + 1) < licenses.ItemTypeBikini.length && kwArray[i]
-				licenses.ItemTypeBikini[i + 1] = Keyword.GetKeyword(kwArray[i])
+Function ImportOverrides()
+	licenses.ItemTypeArmor = ImportItemTypeArray(override_ItemTypeArmor, licenses.BM_LicensesArmorItem, licenses.VendorItemArmor)
+	licenses.ItemTypeClothing = ImportItemTypeArray(override_ItemTypeClothing, licenses.BM_LicensesClothingItem, licenses.VendorItemClothing)
+	licenses.ItemTypeBikini = ImportItemTypeArray(override_ItemTypeBikini, licenses.BM_LicensesBikiniItem, Keyword.GetKeyword("EroticArmor"))
+	ImportEnforcementLocLists()
+EndFunction
+
+Keyword[] Function ImportItemTypeArray(string override_path, keyword kwDefault, keyword kwReference)
+	Debug.Trace("BM_TEST ImportItemTypeArray")
+	If Load(override_path) && IsGood(override_path)
+		String[] kwArray = StringListToArray(override_path, "keyword")
+		If kwArray && kwArray[0]
+			Keyword[] ItemTypeArray = new Keyword[128]
+			ItemTypeArray[0] = kwDefault
+			int i = 0
+			while i < kwArray.length && (i + 1) < ItemTypeArray.length && kwArray[i]
+				ItemTypeArray[i + 1] = Keyword.GetKeyword(kwArray[i])
 				i += 1
 			EndWhile
-        EndIf
-    Else
-        licenses.FillItemTypeBikini()
-		string[] arrStr = new string[1]
-		arrStr[0] = "EroticArmor"
-		StringListCopy(override_ItemTypeBikini, "keyword", arrStr)
-		Save(override_ItemTypeBikini)
-    EndIf
+			Unload(override_path)
+			Return ItemTypeArray
+		EndIf
+	EndIf
+	Keyword[] ItemTypeArray = licenses.GetItemTypeArray(kwDefault, kwReference)
+	Unload(override_path)
+	Return ItemTypeArray
 EndFunction
 
 Function ImportEnforcementLocLists()
-    BM_API.RevertListsArray(bmlUtility.BM_LicenseEnforcementLocs)
     If Load(override_LicenseEnforcementLocs) && IsGood(override_LicenseEnforcementLocs)
-        int i = bmlUtility.LicenseSID.Length
-        While i
-            i -= 1
-            licenses.LicenseEnforcementLocs[i].Revert()
-            Form[] locArray = FormListToArray(override_LicenseEnforcementLocs, bmlUtility.LicenseSID[i])
-            If locArray && locArray[0]
+		int i = bmlUtility.LicenseSID.Length
+		While i
+			i -= 1
+			licenses.LicenseEnforcementLocs[i].Revert()
+			Form[] locArray = FormListToArray(override_LicenseEnforcementLocs, bmlUtility.LicenseSID[i])
+			If locArray && locArray[0]
 				licenses.LicenseEnforcementLocs[i].AddForms(locArray)
-            EndIf
-        EndWhile
-    Else
-        licenses.FillLicenseEnforcementLocs()
-		int i
+			EndIf
+		EndWhile
+	Else
+		licenses.FillLicenseEnforcementLocs()
+	EndIf
+	Unload(override_LicenseEnforcementLocs)
+EndFunction
+
+Function CreateOverrides()
+	CreateItemTypeArray(override_ItemTypeArmor, "VendorItemArmor")
+	CreateItemTypeArray(override_ItemTypeClothing, "VendorItemClothing")
+	CreateItemTypeArray(override_ItemTypeBikini, "EroticArmor")
+	CreateEnforcementLocLists()
+EndFunction
+
+Function CreateItemTypeArray(string override_path, string examplekw)
+	If !(Load(override_path) || IsGood(override_path))
+		string[] arrStr = new string[1]
+		arrStr[0] = examplekw
+		StringListCopy(override_path, "keyword", arrStr)
+		Save(override_path)
+	EndIf
+	Unload(override_path)
+EndFunction
+
+Function CreateEnforcementLocLists()
+	If !(Load(override_LicenseEnforcementLocs) || IsGood(override_LicenseEnforcementLocs))
+		int i = 0
+		Form[] tempArr = bmlUtility.BM_Holds.toArray()
 		While i < bmlUtility.LicenseSID.Length
-			FormListCopy(override_LicenseEnforcementLocs, bmlUtility.LicenseSID[i], licenses.LicenseEnforcementLocs[i].toArray())
+			FormListCopy(override_LicenseEnforcementLocs, bmlUtility.LicenseSID[i], tempArr)
 			i += 1
 		EndWhile
 		Save(override_LicenseEnforcementLocs)
-    EndIf
+	EndIf
+	Unload(override_LicenseEnforcementLocs)
 EndFunction
