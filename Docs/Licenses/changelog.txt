@@ -1,3 +1,34 @@
+1.27.2
+Primary
+- Add: "Enforcement Basis" MCM page.
+- Add: Import keywords via override_ItemTypeArmor.json and override_ItemTypeClothing.json.
+- Change: General optimizations and logic compression.
+- Change: Improve trash cleanup breadth.
+- Breaking Change: Remove option to globally disable Territory Licenses.
+
+Secondary
+- feat: Revert license permissioned array during expiry.
+- feat: Check if item is violating via Slot Filtering.
+- feat: Adjust Enforcement Basis per License Feature via MCM.
+- feat: Expire all Travel Permits upon forfeiture.
+- fix: Log error shutdown for non-existent quest.
+- refactor: Move Hotkeys settings from General to Auxiliary.
+- refactor: Improve license value retrievals via API script for internal use.
+- refactor: Optimize check for whitelisted item.
+- refactor: Compress CheckNullifyMagickaCurse logic.
+- refactor: Store global timers in single index.
+- refactor: Reorganize MCM layout.
+- refactor: Use SID for invoked status display.
+- refactor: Reduce state count from 107 to 65.
+- refactor: Import Armor, Clothing kw overrides.
+- refactor: Unset storageutil vars on mod deactivate.
+- refactor(!): Remove "Territory Licenses" option.
+- chore: Standardize option wordings.
+- chore: Update localization.
+- chore: Update Dialogue Path.
+
+
+
 1.27.1
 Primary
 - feat: Always allow global Travel permissions.
@@ -10,8 +41,6 @@ Primary
 - refactor: Optimize Travel Violation check.
 - refactor: Improve location storage responsiveness.
 - refactor: Set SavedLoc on mod start.
-- refactor: Store multiple expiration timers.
-- refactor: Improve array validation estimate.
 - chore: fomod: fill placeholder localization files.
 - chore: Update Dialogue Patch.
 - chore: Update localization.
