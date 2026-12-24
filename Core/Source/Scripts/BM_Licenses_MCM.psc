@@ -511,7 +511,7 @@ State PageST_1
 		ElseIf OID_Index == 1
 			isCheckIntervalFeatureEnabled = !isCheckIntervalFeatureEnabled
 			bmlUtility.refreshIntervalCheckFeature()
-			SetOptionFlags(OptionID, (!isCheckIntervalFeatureEnabled) as int, true)
+			SetOptionFlags(OID_Cache[2], (!isCheckIntervalFeatureEnabled) as int, true)
 			SetToggleOptionValue(OptionID, isCheckIntervalFeatureEnabled)
 		ElseIf OID_Index == 3
 			isCheckLOSFeatureEnabled = !isCheckLOSFeatureEnabled
@@ -555,7 +555,7 @@ State PageST_1
 			SetToggleOptionValue(OptionID, fineAddsToBounty)
 		ElseIf OID_Index == 22
 			isConfiscateFeatureEnabled = !isConfiscateFeatureEnabled
-			SetOptionFlags(OptionID, (!isConfiscateFeatureEnabled) as int, true)
+			SetOptionFlags(OID_Cache[23], (!isConfiscateFeatureEnabled) as int, true)
 			SetToggleOptionValue(OptionID, isConfiscateFeatureEnabled)
 		ElseIf OID_Index == 23
 			isConfiscateInventoryFeatureEnabled = !isConfiscateInventoryFeatureEnabled
@@ -945,7 +945,7 @@ State PageST_7
 		OID_Index = OID_Cache.Find(OptionID)
 		If OID_Index == 0
 			equipDDOnViolation = !equipDDOnViolation
-			SetOptionFlags(OptionID, (!equipDDOnViolation) as int, true)
+			SetOptionFlags(OID_Cache[1], (!equipDDOnViolation) as int, true)
 			SetToggleOptionValue(OptionID, equipDDOnViolation)
 		ElseIf OID_Index == 3
 			ShowCurseTattoos = !ShowCurseTattoos
